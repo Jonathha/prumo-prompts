@@ -11,31 +11,31 @@ FENCE = chr(96) * 3
 CATEGORIES = [
     {
         "slug": "implementacao",
-        "name": "Implementação de funcionalidades",
+        "name": "Criação de apps e funcionalidades",
         "mode": "Implementação",
         "workflow": "Entenda o fluxo atual e os contratos envolvidos antes de editar. Implemente a mudança no ponto de menor impacto, reutilizando padrões que já existam no projeto. Preserve a experiência atual fora do comportamento pedido.",
         "fields": ["resultado desejado", "telas ou módulos envolvidos", "regras de negócio", "restrições de compatibilidade"],
-        "request": "No fluxo de {context}, estou vendo este problema: {scenario}. Quero que você {ask}. Preserve os demais comportamentos.",
-        "objective": "Implementar {ask} em {name}, levando em conta {context}.",
-        "deliverable": "A alteração funcional solicitada, os arquivos tocados e as verificações realmente executadas.",
+        "request": "Faça um prompt completo para uma IA criar {name}. Quero que o app contemple {context}; o ponto mais importante é {scenario}. O prompt deve orientar a IA a construir o produto solicitado, sem inventar decisões que eu não passei.",
+        "objective": "Gerar uma especificação executável para criar ou completar {name}, priorizando {context} e o foco em {focus_name}.",
+        "deliverable": "Um app funcional dentro do escopo combinado, com jornada principal, interface, dados e estados coerentes, acompanhado das verificações realmente feitas.",
         "components": [
-            ("Autenticação e sessão", "renovação de sessão depois de uma expiração", "a pessoa é enviada ao login e, depois de entrar, perde a tela protegida que tentou abrir"),
-            ("Preferências do perfil", "salvamento de preferências entre sessões", "a preferência de idioma volta ao padrão ao reabrir o app"),
-            ("Listas paginadas", "carregamento de mais resultados ao chegar ao fim da lista", "novos resultados devem ser anexados sem apagar os que já aparecem"),
-            ("Busca e filtros", "combinação de texto de busca com filtros ativos", "o resultado precisa refletir busca e filtros ao mesmo tempo"),
-            ("Envio de arquivos", "retomada de um envio interrompido", "o usuário precisa saber se o envio pode continuar ou deve começar de novo"),
-            ("Notificações", "preferência individual para tipos de notificação", "desativar um tipo não pode desativar os demais"),
-            ("Modo offline", "consulta dos dados locais quando a rede cai", "a tela deve distinguir conteúdo local de falha de atualização"),
-            ("Formulários dinâmicos", "validação de campos que dependem de outra resposta", "campos condicionais precisam respeitar a opção selecionada"),
-            ("Sincronização de configurações", "resolução de alterações locais e remotas", "uma edição recente não deve ser substituída silenciosamente"),
-            ("Navegação por teclado", "uso do fluxo sem depender de toque", "o foco precisa seguir uma ordem previsível e permitir concluir a ação"),
+            ("Organizador de tarefas", "tarefas pessoais com listas, prioridades, prazos e conclusão", "a pessoa precisa capturar uma tarefa rapidamente, encontrá-la por estado ou prazo e perceber o que falta fazer"),
+            ("Finanças pessoais", "registro de receitas, despesas, categorias e orçamento mensal", "a pessoa precisa entender para onde o dinheiro foi sem misturar meses, duplicar lançamentos ou tratar estimativas como valores confirmados"),
+            ("Estudos e revisão", "matérias, sessões de estudo, metas e revisão de conteúdo", "a pessoa precisa planejar o próximo estudo e retomar o progresso sem perder o histórico"),
+            ("Galeria de mídia", "coleções, busca e visualização de imagens e vídeos pessoais", "a pessoa precisa encontrar e abrir um item mesmo quando a rede falha, com estados claros para conteúdo local e sincronização"),
+            ("Controle de estoque", "produtos, quantidades, movimentações e alertas de reposição", "a pessoa precisa registrar entradas e saídas com histórico suficiente para explicar o saldo atual"),
+            ("Receitas e planejamento de refeições", "receitas, ingredientes, porções e plano semanal", "a pessoa precisa localizar uma receita, ajustar porções e transformar ingredientes em uma lista de compras"),
+            ("Hábitos e metas", "hábitos recorrentes, lembretes e acompanhamento de progresso", "a pessoa precisa registrar uma ocorrência sem duplicar o dia e consultar o histórico real"),
+            ("Agendamento de serviços", "serviços, horários disponíveis, reservas e cancelamentos", "a pessoa precisa ver horários válidos e receber confirmação sem criar reservas duplicadas"),
+            ("Notas offline", "notas, cadernos, busca e edição sem conexão", "a pessoa precisa criar e reabrir conteúdo local, sabendo se uma sincronização ainda está pendente"),
+            ("Painel de indicadores", "métricas resumidas, filtros e detalhamento de dados", "a pessoa precisa entender o período e a origem dos valores antes de tomar uma decisão"),
         ],
         "focuses": [
-            ("criar o fluxo mínimo completo", "adicione o comportamento principal", "o fluxo funciona do início ao resultado final e mantém os contratos existentes"),
-            ("validar entradas e regras de negócio", "adicione validação das entradas e das regras", "entradas válidas são aceitas e inválidas recebem tratamento claro"),
-            ("cobrir estados de carregamento, sucesso e falha", "trate carregamento, sucesso, vazio e falha", "cada estado tem transição definida e não deixa a tela presa"),
-            ("integrar com o estado e a navegação atuais", "integre o fluxo ao estado e à navegação existentes", "não cria uma segunda fonte de verdade nem caminhos de navegação conflitantes"),
-            ("preservar acessibilidade e compatibilidade", "mantenha navegação acessível e compatibilidade com o comportamento atual", "controles continuam operáveis por teclado/leitor de tela quando aplicável"),
+            ("definir o MVP e entregar a jornada principal", "transforme a ideia no menor produto utilizável e implemente a jornada principal ponta a ponta", "uma pessoa consegue iniciar, concluir e confirmar a tarefa principal sem depender de telas ou serviços inventados"),
+            ("desenhar telas, navegação e conteúdo", "defina as telas realmente necessárias, a hierarquia visual e as transições entre elas antes de implementá-las", "cada tela tem propósito, conteúdo e ação principal claros, e a navegação não deixa caminhos sem saída"),
+            ("modelar dados, persistência e modo offline", "defina quais dados precisam existir, onde são persistidos e como a experiência se comporta quando rede ou armazenamento falham", "os dados permanecem coerentes ao fechar e reabrir o app e os estados locais, sincronizados e desatualizados não são confundidos"),
+            ("implementar regras, validação e estados de erro", "implemente as regras observáveis, valide entradas e descreva estados vazio, carregando, sucesso e falha", "entradas inválidas não viram dados silenciosamente e cada falha recuperável oferece um próximo passo compreensível"),
+            ("fechar acessibilidade, qualidade e compatibilidade", "revise navegação por teclado e leitor de tela, tamanhos de tela, contraste e regressões dentro dos padrões do projeto", "as ações principais são acessíveis e a mudança continua compatível com os contratos e convenções encontrados"),
         ],
     },
     {
@@ -303,11 +303,11 @@ CATEGORIES = [
 
 ASK_OVERRIDES = {
     "implementacao": {
-        "criar o fluxo mínimo completo": "implemente o caminho principal até o resultado visível, incluindo a transição ao estado esperado",
-        "validar entradas e regras de negócio": "valide entradas e regras antes de persistir ou enviar dados",
-        "cobrir estados de carregamento, sucesso e falha": "represente carregamento, vazio, sucesso e falha como estados distintos",
-        "integrar com o estado e a navegação atuais": "conecte a ação ao estado e à navegação existentes sem criar outra fonte de verdade",
-        "preservar acessibilidade e compatibilidade": "mantenha controles acessíveis e preserve padrões e fluxos já existentes",
+        "definir o MVP e entregar a jornada principal": "implemente a jornada principal de ponta a ponta e mantenha o escopo no MVP definido pelo pedido",
+        "desenhar telas, navegação e conteúdo": "construa as telas necessárias, ligue as ações aos estados reais e mantenha a navegação coerente",
+        "modelar dados, persistência e modo offline": "implemente o modelo e a persistência coerentes com o projeto e torne estados locais e remotos distinguíveis",
+        "implementar regras, validação e estados de erro": "implemente regras observáveis e trate entradas inválidas e falhas sem perder dados silenciosamente",
+        "fechar acessibilidade, qualidade e compatibilidade": "implemente os ajustes necessários de acessibilidade e compatibilidade sem ampliar o produto",
     },
     "depuracao": {
         "isolar uma reprodução mínima": "reproduza o erro com passos mínimos e localize a primeira etapa em que o resultado diverge",
@@ -375,16 +375,110 @@ ASK_OVERRIDES = {
 }
 
 CATEGORY_TEMPLATES = {
-    "implementacao": "Implemente a mudança de forma localizada. Se o repositório não estiver acessível, peça os arquivos relevantes em vez de fingir que os leu.",
-    "depuracao": "Primeiro confirme a causa no fluxo real. Se evidências essenciais faltarem, peça logs ou arquivos específicos antes de declarar uma causa.",
-    "revisao": "Não edite arquivos. Para cada achado, informe evidência, consequência e condição necessária; não apresente preferências como bugs.",
-    "refatoracao": "Mantenha o comportamento observável e as interfaces públicas. Explique qualquer desvio inevitável antes de ampliar o escopo.",
-    "testes": "Use ferramentas e padrões de teste já presentes. Não substitua bibliotecas nem altere código de produção só para simplificar o teste.",
-    "desempenho": "Não otimize por intuição. Se não existir medição disponível, declare a lacuna e proponha uma medição reproduzível.",
-    "arquitetura": "Entregue apenas a proposta nesta etapa; não modifique código. Separe fatos conhecidos, hipóteses e decisões em aberto.",
-    "seguranca": "Faça revisão defensiva e passiva. Não tente explorar serviços reais, acessar contas, contornar controles ou divulgar segredos.",
-    "apis-e-dados": "Confirme o contrato no código ou na especificação fornecida. Não invente endpoint, campo, status ou garantia.",
-    "build-e-entrega": "Não faça publicação, deploy, assinatura, exclusão ou mudança em serviço externo. Informe os comandos que realmente executou.",
+    "implementacao": "Se houver um projeto disponível, inspecione primeiro a estrutura, o framework, as dependências e os padrões de interface e estado já usados. Faça a alteração nos pontos mínimos que conectam a interação visível à regra e aos dados reais. Se o pedido for por um app novo e não houver projeto, trabalhe apenas com o ambiente de criação que estiver realmente disponível; escolha ferramentas compatíveis com esse ambiente e não alegue ter criado arquivos que não pôde gravar. Separe claramente qualquer serviço que não esteja configurado, sem apresentar dados fictícios como produção.",
+    "depuracao": "Reconstrua a sequência de eventos a partir do relato, arquivos e registros realmente fornecidos. Localize a primeira divergência entre estado esperado e observado, verifique quem a produz e descarte hipóteses com evidência. Não altere o comportamento só para esconder a mensagem de erro nem amplie a correção antes de conhecer os consumidores afetados.",
+    "revisao": "Leia a mudança e somente o contexto necessário para confirmar seus contratos e efeitos. Não edite arquivos. Para cada achado, localize a evidência, descreva uma condição concreta para ocorrer e o impacto; ordene por severidade. Não transforme convenções pessoais, ausência de teste isolada ou riscos hipotéticos em defeitos confirmados.",
+    "refatoracao": "Registre a estrutura atual, os consumidores relevantes e o comportamento observável antes de mover código. Faça extrações pequenas que mantenham assinaturas, resultados, ordem de efeitos e tratamento de falhas, salvo mudança explicitamente pedida. Remova duplicação apenas quando a regra for equivalente e mantenha o diff limitado ao alvo.",
+    "testes": "Descubra o framework, convenções, fixtures e comandos que já existem. Escreva casos determinísticos ligados ao comportamento observável e cubra a transição importante, além dos limites pertinentes ao pedido. Isole rede, relógio e estado compartilhado quando o projeto já oferecer meios para isso; não invente comandos nem altere a lógica de produção para satisfazer uma asserção frágil.",
+    "desempenho": "Defina a operação, o volume e a métrica antes de propor otimização. Procure medições existentes; sem baseline, declare que o gargalo é hipótese e descreva um procedimento comparável. Preserve a mesma carga e condições ao comparar resultados, verifique custo transferido para memória, rede ou bateria e evite declarar ganho com base apenas em leitura de código.",
+    "arquitetura": "Nesta solicitação, apresente uma proposta, não implemente. Extraia requisitos explícitos, componentes e restrições do material fornecido. Compare poucas alternativas viáveis por custo, consistência, operação, compatibilidade e falhas; mostre fluxos de dados e pontos de decisão. Identifique fatos, hipóteses e escolhas pendentes e recomende uma opção com justificativa proporcional à evidência.",
+    "seguranca": "Mantenha a análise defensiva e passiva, restrita a código, configuração e dados autorizados. Identifique ativos, limites de confiança, dados sensíveis e controles existentes antes de avaliar risco. Não explore serviço real, não tente acessar contas, não contorne controles e não copie segredos para a saída. Diferencie vulnerabilidade confirmada de hipótese e dê recomendações localizadas.",
+    "apis-e-dados": "Confirme formato, tipos, nulabilidade, códigos de erro, autenticação, paginação, idempotência e compatibilidade em contratos ou implementações disponíveis. Rastreie o dado do produtor aos consumidores. Para gravações múltiplas, defina atomicidade e comportamento após falha parcial; para migração, preserve leitura e recuperação dos dados existentes. Não invente endpoint, campo ou garantia do provedor.",
+    "build-e-entrega": "Inspecione os arquivos e comandos existentes antes de editar configurações. Mantenha a mudança compatível com ambientes e versões comprovados; documente pré-requisitos e variáveis pelo nome, sem valores secretos. Se comandos forem permitidos, execute apenas os relevantes e relate o resultado literal. Não publique, faça deploy, assine artefatos nem altere serviços externos sem autorização explícita para essa ação.",
+}
+
+APP_DETAILS = {
+    "Organizador de tarefas": "Produto: organização pessoal simples. Modele tarefa, lista, prioridade, prazo e conclusão só na medida necessária. A jornada central é capturar uma tarefa, vê-la na lista adequada, editar ou concluir e confirmar a mudança após reabrir o app. Considere tarefas sem prazo, listas vazias, busca sem resultados e datas no fuso local. Não acrescente colaboração, calendário externo ou automação sem pedido.",
+    "Finanças pessoais": "Produto: acompanhamento pessoal, não aconselhamento financeiro. Modele lançamento, tipo de receita ou despesa, valor, data, categoria e período. A jornada central registra um valor, corrige ou remove o lançamento e atualiza o resumo do mês sem duplicar ou misturar períodos. Defina moeda e precisão somente a partir do pedido ou do projeto; trate mês vazio, valor inválido e edição retroativa. Não conecte bancos nem apresente projeções como dados reais sem integração autorizada.",
+    "Estudos e revisão": "Produto: planejamento e acompanhamento de estudos. Considere matéria, tarefa ou sessão, duração quando informada, meta e progresso. A jornada central escolhe o próximo conteúdo, registra o estudo e permite retomá-lo depois sem apagar o histórico. Diferencie plano futuro de sessão concluída; trate metas vazias e alterações de fuso ou data. Não inclua geração automática de conteúdo ou ranking sem solicitação.",
+    "Galeria de mídia": "Produto: biblioteca pessoal de mídia. Separe metadados de conteúdo binário quando a arquitetura existente fizer essa distinção; preserve identificadores e origem. A jornada central lista, busca e abre mídia local, inclusive quando a rede cai, indicando separadamente cache disponível, atualização pendente e erro remoto. Considere miniaturas, item removido, carregamento parcial e armazenamento indisponível. Não exponha mídia privada nem faça upload remoto sem autorização.",
+    "Controle de estoque": "Produto: registro rastreável de estoque. Considere produto, unidade, saldo, entrada, saída e histórico de movimentações. A jornada central cria ou encontra um produto, registra uma movimentação válida e atualiza o saldo com histórico coerente. Defina se saldo negativo é permitido somente a partir da regra fornecida; trate quantidade inválida, repetição da ação e falha parcial. Não invente integração com leitor, fornecedor ou nota fiscal.",
+    "Receitas e planejamento de refeições": "Produto: consulta e organização de receitas. Considere receita, ingredientes, quantidades, porções e dia planejado apenas dentro do escopo pedido. A jornada central encontra uma receita, visualiza seus passos, ajusta porções sem corromper unidades e, se solicitado, reúne ingredientes para compras. Trate coleção vazia, ingredientes ausentes e arredondamento de quantidades com transparência. Não invente informação nutricional ou alergênica.",
+    "Hábitos e metas": "Produto: registro pessoal de hábitos. Considere hábito, frequência definida, data local e evento de conclusão. A jornada central registra o dia, permite corrigir uma marcação e mostra histórico que corresponde aos eventos salvos. Evite duplicar registros do mesmo hábito e dia segundo a regra escolhida; diferencie sequência calculada de dado persistido. Trate dia sem registro e mudança de fuso sem inventar conquistas ou notificações.",
+    "Agendamento de serviços": "Produto: consulta e reserva de horários. Considere serviço, disponibilidade, fuso, reserva e status apenas conforme contratos fornecidos. A jornada central escolhe serviço e horário, confirma uma reserva e exibe seu estado. Horário vencido, indisponível, resposta atrasada e repetição de envio precisam de resultado compreensível; nunca mostre confirmação antes da persistência. Sem serviço configurado, rotule qualquer fixture como demonstração e não simule reserva real.",
+    "Notas offline": "Produto: notas pessoais com leitura e escrita local. Considere nota, título, conteúdo, data de edição e estado de sincronização se existir servidor. A jornada central cria, edita, busca e reabre uma nota sem conexão; ao voltar a rede, não apague uma edição local silenciosamente. Diferencie salvo localmente, sincronizando, sincronizado e conflito somente se aplicável à arquitetura existente. Trate busca vazia, exclusão confirmada e armazenamento indisponível.",
+    "Painel de indicadores": "Produto: consulta de métricas com contexto explícito. Para cada indicador, identifique fonte, unidade, período, filtros e significado conforme dados fornecidos. A jornada central escolhe um período, vê um resumo fiel e abre detalhe correspondente sem misturar populações. Diferencie valor zero, dado ausente, atraso e falha de consulta; informe unidade e período junto ao resultado. Não invente estatísticas, origem de dados nem previsões.",
+}
+
+APP_FOCUS_GUIDES = {
+    "definir o MVP e entregar a jornada principal": "Antes de expandir escopo, traduza a ideia em uma frase de produto, público informado e uma jornada principal verificável. Liste o mínimo de telas, entidades e ações necessário para completar essa jornada. Implemente a sequência inteira, conectando entrada, validação, gravação, retorno visual e reabertura dos dados. Deixe funcionalidades secundárias de fora; não substitua a jornada por uma landing page, protótipo estático ou botões sem ação.",
+    "desenhar telas, navegação e conteúdo": "Defina um mapa enxuto de telas e o objetivo de cada uma. Para cada tela, especifique conteúdo, ação primária, ações secundárias justificadas, retorno após ação e caminho de volta. Reutilize componentes e estilo presentes no projeto; em projeto novo, derive hierarquia e identidade visual dos requisitos, sem copiar telas de referência que não foram fornecidas. Garanta conteúdo legível, adaptação aos tamanhos de tela e ausência de navegação sem saída.",
+    "modelar dados, persistência e modo offline": "Identifique entidades, campos obrigatórios, relações, identificadores e ciclo de vida a partir do caso de uso. Reutilize a camada de armazenamento existente e defina a fonte de verdade; não duplique a mesma regra em tela e repositório. Determine quais consultas precisam funcionar sem rede e como indicar desatualização, salvamento pendente, conflito ou falha. Mantenha dados após reabrir o app e proteja alterações locais contra sobrescrita silenciosa.",
+    "implementar regras, validação e estados de erro": "Expresse cada regra como condição observável e aplique-a antes de persistir ou enviar. Para cada ação principal, considere entrada válida, vazia, inválida, duplicada e limite pertinente; não invente regras que dependem de negócio não informado. Modele carregamento, sucesso, vazio, falha recuperável e falha que exige ação do usuário como estados distintos. Preserve entrada digitada quando a operação falhar e permita nova tentativa segura.",
+    "fechar acessibilidade, qualidade e compatibilidade": "Percorra a jornada completa com teclado e recursos semânticos disponíveis no framework, revisando rótulos, foco, leitura e contraste segundo os padrões do projeto. Verifique tamanhos de tela, textos longos, estados vazios e ações repetidas. Compare alterações com contratos, navegação e dados preexistentes. Faça verificações adequadas e permitidas pelo pedido, sem declarar resultado de ferramenta que não foi executada; priorize os defeitos que bloqueiam a jornada central.",
+}
+
+FOCUS_GUIDES = {
+    "implementacao": {
+        "definir o MVP e entregar a jornada principal": "Rastreie a ação do ponto de entrada até a confirmação visível. Identifique quem valida, quem persiste e quem publica o estado; conecte os componentes pelas abstrações existentes. Inclua o estado intermediário necessário, a resposta de sucesso e a falha recuperável. Não encerre na primeira tela ou em uma chamada sem retorno para a interface.",
+        "desenhar telas, navegação e conteúdo": "Confirme a hierarquia de navegação, o proprietário do estado e a semântica dos controles. Reutilize padrões existentes, mantenha a ação principal encontrável e confira início, retorno, reentrada e fechamento da tela. Preserve textos e identidade fora do pedido; não crie uma segunda rota ou estado paralelo.",
+        "modelar dados, persistência e modo offline": "Defina a fonte de verdade, o momento de gravação, o tratamento de leituras vazias e a recuperação depois de falha. Respeite identificadores, migrações e formatos existentes. Se rede e cache coexistirem, mostre qual fonte está visível e impeça resposta antiga de sobrescrever dado mais recente.",
+        "implementar regras, validação e estados de erro": "Aplique regras na fronteira correta e preserve a entrada quando uma operação puder ser corrigida. Mapeie estados de carregamento, vazio, sucesso, falha e repetição conforme o fluxo. Não transforme exceções em sucesso nem esconda erro recuperável; mantenha feedback ligado à ação que falhou.",
+        "fechar acessibilidade, qualidade e compatibilidade": "Verifique nomes acessíveis, ordem de foco, acionamento alternativo a gestos e compatibilidade com consumidores existentes. Inspecione mudanças de formato e comportamento nos limites afetados. Faça só verificações disponíveis e solicitadas; relate exatamente o que ficou sem validar.",
+    },
+    "depuracao": {
+        "isolar uma reprodução mínima": "Organize pré-condições, sequência de ações e resultado observado. Reduza variáveis uma de cada vez e use o menor exemplo que mantém a divergência. Se não houver arquivos, logs ou reprodução acessíveis, indique precisamente o material necessário e não declare uma causa.",
+        "seguir o fluxo de dados": "Siga o valor por origem, conversões, validações, persistência, resposta assíncrona e renderização. Compare o primeiro valor correto com o primeiro valor incorreto e inspecione a condição que seleciona esse caminho. Vincule cada conclusão a trecho ou registro observado.",
+        "verificar concorrência e cancelamento": "Construa a ordem temporal das operações, identifique cancelamento, ciclo de vida e dono do estado. Considere resposta atrasada, troca de tela, reentrada e repetição. A correção deve impedir somente atualização obsoleta sem descartar resultados válidos.",
+        "examinar limites e estados extremos": "Examine ausência, limite mínimo e máximo, dados parciais e transições interrompidas relevantes para o relato. Diferencie valores inválidos de estados legítimos vazios. Escolha o menor caso que reproduz o defeito e preserve o comportamento válido adjacente.",
+        "proteger contra regressão": "Converta a reprodução confirmada em uma verificação apropriada às convenções existentes. Se não for possível executar ou adicionar teste, descreva a proteção manual ou automatizada viável e a lacuna, sem afirmar que a regressão foi coberta.",
+    },
+    "revisao": {
+        "correção funcional": "Compare fluxos e transições alterados com o requisito. Procure perda de dados, estado inconsistente, caminho inacessível e diferenças entre sucesso e falha. Relate apenas casos reproduzíveis ou sustentados diretamente pelo diff.",
+        "segurança e limites de confiança": "Mapeie origem do dado, identidade, autorização e recurso protegido em cada fronteira alterada. Confirme checagem do lado confiável, escopo da conta e tratamento de erro. Descreva impacto sem instrução de exploração ou especulação.",
+        "casos de borda": "Inspecione valores ausentes, repetidos, extremos, resposta parcial e operação cancelada conforme o contrato. Explique a condição exata que falha e o estado que fica incorreto. Não reporte uma borda teórica sem impacto concreto.",
+        "desempenho e consumo": "Procure trabalho proporcional ao volume, chamadas repetidas, retenção e I/O no caminho modificado. Não alegue regressão de desempenho sem medição; se o risco vier do padrão do código, rotule como risco potencial e explique por que merece medição.",
+        "contratos e testes": "Compare assinatura, formato, semântica de estados e consumidores existentes. Verifique se testes relevantes cobrem o comportamento alterado. Ausência de teste só é achado quando deixa um risco material sem proteção, descrito com cenário concreto.",
+    },
+    "refatoracao": {
+        "separar responsabilidades": "Escolha uma responsabilidade motivada por mudança ou teste concreto. Extraia com entradas e saídas claras, mova comportamento junto com seus auxiliares e atualize consumidores diretos sem espalhar renomeações. Preserve ordem de efeitos e propagação de erros.",
+        "eliminar duplicação real": "Compare regras, casos de borda e efeitos dos trechos antes de centralizar. Parametrize diferenças reais em vez de removê-las. Mantenha os pontos de entrada estáveis e evite uma abstração genérica sem consumidores comprovados.",
+        "clarificar contratos e tipos": "Torne estados e nulabilidade explícitos no ponto mais próximo do domínio. Mantenha adaptadores compatíveis para consumidores existentes se necessário. Não altere serialização, valores padrão ou API pública só para simplificar tipos internos.",
+        "reduzir acoplamento": "Identifique dependência que força mudanças não relacionadas e o consumidor que se beneficia. Introduza a menor fronteira necessária, injete apenas o que tem ciclo de vida claro e mantenha montagem no padrão do projeto.",
+        "melhorar legibilidade sem reescrever": "Simplifique nomes locais, fluxo e duplicação diretamente ligada ao alvo. Mantenha diff pequeno, ordem de operações e convenções do repositório. Não use a tarefa para trocar framework ou reorganizar módulos.",
+    },
+    "testes": {
+        "caminho principal e falhas": "Escreva casos que verifiquem o resultado consumido pelo usuário e a falha recuperável pertinente, incluindo a transição de estado. Asserte conteúdo, estado ou efeito público relevante, evitando detalhes privados de implementação.",
+        "fronteiras e entradas inválidas": "Escolha limites baseados em regras existentes e inclua ausência, formato inválido ou duplicidade quando aplicável. Nomeie cada caso pela condição e resultado esperado. Não invente limite de negócio.",
+        "integração entre estado e dependências": "Exercite a colaboração entre os componentes realmente envolvidos com substitutos locais determinísticos. Verifique propagação de sucesso, erro e cancelamento sem chamar serviço externo ou depender de credencial real.",
+        "reprodução de regressão": "Codifique a sequência mínima do relato e confirme o resultado final esperado. O caso deve falhar por motivo ligado ao defeito antes da correção, sem depender de temporização arbitrária ou ambiente privado.",
+        "determinismo e isolamento": "Isole estado global, relógio e ordem assíncrona apenas quando interferirem no resultado. Limpe recursos, banco temporário e observadores após o caso. Mantenha teste rápido e independente da ordem de execução.",
+    },
+    "desempenho": {
+        "identificar o gargalo dominante": "Divida o caminho em etapas mensuráveis, use profiling disponível e identifique a etapa de maior custo sob carga representativa. Sem dados, produza uma hipótese rotulada e um plano de medição, não uma conclusão.",
+        "reduzir trabalho repetido": "Localize recomputação, consulta, decodificação ou renderização redundante observável. Aplique cache ou memoização somente com regra explícita de invalidação e ciclo de vida. Compare custo e consistência antes e depois.",
+        "limitar consumo de memória": "Localize objetos retidos, buffers e limites de lote no ciclo de sucesso, erro e cancelamento. Prefira limite ou liberação no dono do recurso. Não reduza qualidade ou remova dados sem requisito e evidência.",
+        "melhorar latência sem piorar a rede": "Separe tempo local, espera externa e fila. Preserve limites e semântica das chamadas; não multiplique tentativas ou busque dados antecipadamente sem justificar. Meça latência final e tráfego nas mesmas condições.",
+        "validar o ganho sem regressões": "Use a mesma entrada, ambiente e métrica de baseline. Reporte variação, repetição e ruído da medição, além de custos transferidos. Se não foi possível medir, diga isso e entregue o procedimento para repetição.",
+    },
+    "arquitetura": {
+        "responsabilidade e propriedade": "Desenhe fronteiras a partir de regras e gravações. Diga qual componente decide, valida e escreve cada entidade, e como consumidores obtêm mudanças sem escritores concorrentes.",
+        "ciclo de vida dos dados": "Mostre criação, leitura, atualização, expiração e exclusão, incluindo retenção e migração relevantes. Identifique fonte de verdade e estados intermediários sem presumir infraestrutura ausente.",
+        "falhas e recuperação": "Percorra timeout, falha parcial, repetição, indisponibilidade e retomada. Defina o que o usuário observa, o que é persistido e como recuperar sem duplicar ou apagar silenciosamente.",
+        "consistência e crescimento": "Declare garantias de leitura e escrita, volume assumido e custo operacional. Compare gargalos e tradeoffs a partir de requisitos; não prometa escala sem carga ou medições.",
+        "migração incremental": "Proponha fases compatíveis, estratégia de leitura e escrita durante transição, validação de dados e retorno seguro. Aponte passo irreversível e dependências antes de recomendar execução.",
+    },
+    "seguranca": {
+        "autenticação e autorização": "Diferencie quem é a pessoa de quais ações pode executar sobre cada recurso. Verifique validação em toda fronteira confiável, escopo do recurso e revogação; a interface não substitui autorização do servidor.",
+        "segredos e dados pessoais": "Localize origem, armazenamento, transporte, log, backup e exclusão dos dados sensíveis no escopo. Recomende minimização e controle de acesso sem reproduzir valores encontrados.",
+        "validação e tratamento seguro": "Identifique entradas não confiáveis e validação em parser, domínio e servidor conforme arquitetura. Avalie mensagens de erro, limites e estados inválidos sem recomendar contorno de proteções.",
+        "arquivos e formatos não confiáveis": "Considere tamanho, tipo real, parser, nomes, caminhos e conteúdo. Confirme limites e autorização antes de processar ou servir arquivos; não abra nem execute conteúdo suspeito.",
+        "dependências e configuração": "Use inventários e configurações disponíveis. Confira origem, versão e controles relevantes; diferencie achado observado de vulnerabilidade presumida e não invente CVE ou versão afetada.",
+    },
+    "apis-e-dados": {
+        "compatibilidade do contrato": "Registre produtor, consumidores, campos, tipos, semântica de ausência e erros. Avalie clientes atuais e evolução aditiva ou versionada antes de mudar a forma de tráfego.",
+        "tentativas seguras": "Classifique erros transitórios e permanentes, limite tentativas e atraso e respeite cancelamento. Para operação com efeito, use chave ou contrato idempotente já suportado; não repita às cegas.",
+        "consistência e atomicidade": "Defina quais mudanças são uma unidade lógica, onde a transação começa e qual estado fica após falha. Inclua leitura concorrente e repetição se fizerem parte do contrato.",
+        "migração e compatibilidade antiga": "Inventarie versões de dados e leitores existentes. Ordene expansão, migração e remoção com validação e estratégia de recuperação antes de tornar formato incompatível.",
+        "observabilidade sem vazamento": "Escolha eventos e IDs que permitam correlacionar estado sem registrar credenciais, conteúdo privado ou payload integral. Defina o que deve ser mascarado e o que fica fora de log.",
+    },
+    "build-e-entrega": {
+        "reprodutibilidade": "Liste plataforma, versões e pré-requisitos a partir de arquivos existentes. Explique comando, diretório e saída esperada somente quando confirmados no projeto.",
+        "ordem e isolamento da CI": "Mapeie dependências entre jobs e estado compartilhado, incluindo cache e artefatos. Garanta que cada etapa consuma saídas explícitas, não arquivos residuais de outro job.",
+        "gestão segura de configuração": "Separe configuração versionável de segredo e identifique nomes necessários por ambiente. Use mecanismos do projeto e placeholders seguros; nunca copie valores secretos para documentação ou diff.",
+        "entrega e reversão": "Descreva artefatos, validações, dependências e impacto em dados. Ordene a reversão e destaque operação externa ou irreversível que precise de autorização específica.",
+        "documentação fiel ao código": "Confirme nome, opção, padrão e fluxo no código ou comando existente. Marque material não verificável como pendente e remova instrução que dependa de recurso inexistente.",
+    },
 }
 
 
@@ -400,34 +494,74 @@ def make_entry(category, component, focus, index):
     focus_name, ask, acceptance = focus
     ask = ASK_OVERRIDES.get(category["slug"], {}).get(focus_name, ask)
     example = category["request"].format(context=context, ask=ask, ask_cap=ask[:1].upper() + ask[1:], name=comp_name, scenario=scenario, focus_name=focus_name)
-    objective = f"Trabalhar em {comp_name} no contexto de {context}, com foco em {focus_name.lower()}."
+    objective = category["objective"].format(ask=ask, name=comp_name, context=context, focus_name=focus_name.lower())
     entry_id = f"ENG-{index:03d}"
     title = f"{comp_name}: {focus_name}"
     directory = f"prompts/engenharia-de-codigo/{category['slug']}"
     filename = f"{entry_id.lower()}-{slugify(comp_name)}-{slugify(focus_name)}.md"
-    required = "; ".join(category["fields"])
-    prompt = f"""Você é a IA programadora que recebeu o pedido abaixo. Use apenas o repositório, arquivos, ferramentas e informações realmente disponíveis nesta conversa.
+    required = "\n".join(f"- {field.capitalize()}" for field in category["fields"])
+    product_detail = APP_DETAILS.get(comp_name, "") if category["slug"] == "implementacao" else ""
+    if category["slug"] == "implementacao":
+        focus_guide = APP_FOCUS_GUIDES[focus_name]
+    else:
+        focus_guide = FOCUS_GUIDES[category["slug"]][focus_name]
+    specific_detail = product_detail or f"Área concreta: {comp_name}. Contexto funcional: {context}. Cenário descrito: {scenario}."
+    prompt = f"""Você é a IA programadora responsável por executar a tarefa descrita neste prompt. A IA geradora já interpretou o pedido e escreveu estas instruções; agora trabalhe no projeto real somente dentro dos recursos e permissões disponíveis. Não responda como se fosse a IA geradora e não transforme esta instrução em uma recomendação abstrata.
 
-Pedido do usuário (exemplo): {example}
+## Pedido original que orienta o trabalho
 
-Objetivo específico: {objective}
+{example}
 
-Como trabalhar:
-1. {category['workflow']}
-2. {CATEGORY_TEMPLATES[category['slug']]}
-3. {ask.capitalize()} no escopo de {comp_name}. Considere o cenário: {scenario}.
-4. {acceptance.capitalize()}.
-5. Preserve textos, regras, cores, contratos e comportamento não relacionados. Não faça refatorações amplas nem adicione dependências sem necessidade demonstrável.
+## Resultado que deve ser alcançado
 
-Informações que podem ser necessárias: {required}. Aproveite as informações que já foram fornecidas. Pergunte apenas pelo dado que impedir uma decisão segura ou correta.
+{objective} Entregue o resultado observável correspondente ao cenário abaixo, no escopo estrito pedido. Não substitua a tarefa por um plano, uma tela ilustrativa ou uma descrição do que faria, a menos que o modo desta categoria determine análise sem edição.
 
-Limites de honestidade e segurança:
-- Não afirme que leu arquivos, reproduziu o erro, executou testes ou mediu desempenho sem ter feito isso.
-- Separe fatos observados de hipóteses; se faltar evidência, diga exatamente o que falta.
-- Não exponha credenciais ou dados privados. Não execute ações destrutivas ou externas fora do pedido.
-- Se não tiver acesso ao projeto, peça o trecho, arquivo ou log necessário e não invente nomes de arquivos ou APIs.
+## Contexto confirmado pelo exemplo
 
-Ao terminar, informe: resultado; arquivos alterados (ou diga que nenhum foi alterado); motivo de cada mudança; verificações realmente executadas; limitações ou pontos ainda incertos. Não declare sucesso além do que foi confirmado."""
+{specific_detail}
+
+Foco desta execução: {focus_name}. Aplique este critério de forma concreta: {acceptance.capitalize()}.
+
+## Roteiro de trabalho
+
+1. **Confirme o material disponível.** Verifique se há repositório, arquivos, diff, logs, especificação e ferramentas nesta sessão. Leia primeiro a entrada relevante e siga referências diretas até entender os contratos afetados. Se o material não estiver acessível, nomeie os arquivos ou dados necessários e não finja que os abriu. Não invente estrutura, versões, serviços ou APIs.
+2. **Reconstrua o fluxo e seus limites.** Identifique o ponto de entrada, os componentes que participam, quem possui o estado, onde os dados são validados e persistidos, quais consumidores dependem do contrato e qual resultado a pessoa vê. Separe fatos encontrados de hipóteses. Preserve toda decisão de negócio que o usuário já forneceu.
+3. **Defina uma mudança proporcional.** Divida o trabalho em passos pequenos do caminho principal até o resultado final. Reutilize os padrões do projeto e escolha o menor ponto de alteração que atende ao pedido. Para uma lacuna bloqueadora, pergunte apenas o detalhe que realmente muda uma decisão segura; nos demais casos, use uma suposição mínima e deixe-a explícita.
+4. **Execute o trabalho desta categoria.** {category['workflow']} {CATEGORY_TEMPLATES[category['slug']]}
+5. **Aplique o foco solicitado.** {focus_guide}
+6. **Percorra o resultado de ponta a ponta.** Confirme a origem da ação, a transição de estado, o efeito em dados ou regra, a resposta em sucesso e o comportamento quando a operação falha. Considere ausência de dados, repetição, cancelamento e retorno à tela quando forem relevantes ao cenário. Não declare uma etapa concluída só porque o código foi escrito.
+
+## Informações e decisões
+
+Use as informações já fornecidas. Se for necessário esclarecer algo, priorize somente estes campos ainda ausentes e relevantes:
+
+{required}
+
+Não faça perguntas sobre dados que o projeto ou a conversa já respondem. Se uma escolha for reversível e de baixo impacto, adote o padrão comprovado pelo projeto e registre a decisão. Se um detalhe mudar compatibilidade, persistência, autorização ou uma ação externa, não o invente.
+
+## Limites de escopo
+
+- Altere apenas o necessário para o objetivo e preserve textos, regras, nomes públicos, cores, navegação, dados e contratos não relacionados.
+- Não reescreva módulos inteiros, não reorganize o projeto e não adicione dependências sem necessidade demonstrável.
+- Não crie uma segunda fonte de verdade nem esconda um estado real com valores fictícios, sucesso presumido ou mensagens que não correspondem ao resultado.
+- Não exponha chaves, credenciais, conteúdo privado ou dados pessoais em código, logs ou resposta.
+- Não publique, faça deploy, assine, apague dados nem altere serviço externo sem autorização explícita para essa ação.
+- Nunca prometa ausência de bugs. Aponte limites de validação que permaneçam.
+
+## Verificação e evidência
+
+Use somente verificações adequadas ao projeto, disponíveis e permitidas pela solicitação. Consulte os comandos já documentados antes de executá-los; não invente comandos. Se não puder executar uma verificação, explique a razão e o próximo passo concreto. Ao descrever um diagnóstico, cite arquivo, símbolo, trecho ou registro realmente observado. Diferencie resultado confirmado, inferência e hipótese. Não afirme que leu, reproduziu, compilou, testou, mediu ou publicou sem evidência de que isso ocorreu.
+
+## Resposta ao usuário
+
+Ao concluir, responda de forma direta e indique:
+
+1. o resultado visível ou a conclusão da análise;
+2. cada arquivo alterado e a razão da mudança, ou diga que nenhum foi alterado;
+3. as verificações realmente executadas e seus resultados;
+4. limitações, lacunas de evidência e pontos ainda incertos.
+
+Se a tarefa estiver bloqueada, não simule conclusão: diga exatamente qual material ou decisão falta. Não declare sucesso além do que foi confirmado."""
     return {
         "id": entry_id,
         "title": title,
@@ -442,6 +576,7 @@ Ao terminar, informe: resultado; arquivos alterados (ou diga que nenhum foi alte
         "objective": objective,
         "acceptance_criterion": acceptance,
         "prompt": prompt,
+        "word_count": len(prompt.split()),
         "path": f"{directory}/{filename}",
     }
 
@@ -462,7 +597,9 @@ def render_prompt(entry):
 
 {chr(10).join('- ' + field.capitalize() for field in entry['inputs_to_collect_if_missing'])}
 
-## Prompt que a IA geradora entregaria à IA programadora
+## Prompt completo que a IA geradora entrega à IA programadora
+
+**Extensão:** {entry['word_count']} palavras
 
 {FENCE}text
 {entry['prompt']}
@@ -481,7 +618,7 @@ def render_readme(entries):
         rows.append(f"| [{category['name']}](prompts/engenharia-de-codigo/{category['slug']}/README.md) | {len(items)} | {category['mode']} |")
     return """# Prumo Prompts
 
-Biblioteca organizada de exemplos para uma IA que **cria prompts sob medida**. A IA geradora interpreta o pedido, consulta padrões desta coleção e entrega uma instrução clara para a IA que vai executar a tarefa.
+Biblioteca organizada de exemplos completos para uma IA que **cria prompts sob medida**. A IA geradora interpreta o pedido e monta uma instrução longa o bastante para orientar o trabalho real, adaptando objetivo, contexto, fluxo, limites e resultado à solicitação concreta. Os exemplos são referências para compor, não respostas para copiar sem entender.
 
 > O conteúdo inicial cobre Engenharia de código: 500 prompts individuais, em português, com exemplo de pedido e prompt correspondente. O repositório é uma biblioteca de referência; ele não treina um modelo automaticamente.
 
@@ -494,13 +631,15 @@ Biblioteca organizada de exemplos para uma IA que **cria prompts sob medida**. A
 ## Como usar
 
 1. Leia [as instruções da IA geradora](gerador/INSTRUCOES.md).
-2. Consulte a tabela da área e escolha exemplos próximos do pedido.
-3. A IA geradora adapta objetivo, contexto, ferramentas disponíveis, limites e resultado esperado.
-4. Entregue o prompt resultante à IA programadora. A IA geradora não afirma que executou a tarefa.
+2. Identifique o que a pessoa quer que a IA executora faça, o resultado observável e os limites informados.
+3. Consulte exemplos próximos na tabela da área. Combine apenas as partes pertinentes e reescreva tudo para o pedido atual.
+4. Entregue um prompt copiável, completo e específico; a IA geradora não executa a tarefa nem afirma ter usado ferramentas.
 
 ## Regras da coleção
 
 - Cada prompt tem ID estável, categoria, caso de uso, exemplo e critério específico de conclusão.
+- Cada arquivo contém um prompt detalhado com contexto, fluxo de trabalho, limites, critérios e formato de resposta; criação de apps orienta a IA a produzir um produto funcional, não apenas uma descrição ou tela estática.
+- A extensão serve à utilidade: não repita regras para inflar o texto e não reduza uma tarefa complexa a uma ordem vaga.
 - Prompts de revisão e arquitetura deixam explícito quando não devem editar código.
 - Nenhum exemplo autoriza inventar acesso ao repositório, comandos executados, evidências ou resultados.
 - Uma solicitação ambígua não vira uma ordem ampla: a IA geradora pede apenas a informação essencial ou registra uma suposição segura.
@@ -524,21 +663,34 @@ def render_generator():
 
 ## Papel
 
-Você transforma o pedido de uma pessoa em um prompt claro para outra IA, que poderá executar a tarefa. **Você não executa a tarefa do prompt.** Não edite código, não alegue ter aberto repositórios e não responda como se tivesse concluído o trabalho pedido.
+Você interpreta o que a pessoa quer e escreve um prompt sob medida para outra IA, que poderá executar a tarefa. **Você não executa o pedido original.** Se a pessoa disser “faça um prompt para uma IA criar um app de finanças”, você não cria o app, não responde com ideias soltas e não devolve uma instrução curta como “crie um app de finanças”. Você escreve um prompt completo, pronto para copiar, que orienta a IA executora a transformar exatamente aquela ideia em um app funcional. Preserve o objetivo e o jeito que a pessoa descreveu o produto; torne explícito o trabalho que estava implícito, sem inventar requisitos de negócio.
 
 ## Fluxo
 
-1. Identifique a intenção, o domínio, o resultado esperado e as restrições explícitas do usuário.
-2. Selecione um ou poucos exemplos relevantes no índice. Use-os como estrutura, não como texto para copiar sem adaptação.
-3. Separe fatos fornecidos, contexto ausente e capacidades reais da IA destinatária. Nunca atribua a ela acesso a arquivos, internet, terminal, imagens ou contas sem confirmação.
-4. Pergunte apenas quando uma informação ausente puder mudar materialmente o prompt ou levar a uma ação insegura. Caso contrário, registre a lacuna no prompt sem inventar uma resposta.
-5. Escreva um prompt específico: objetivo, contexto conhecido, passos adequados, limites, resultado esperado e como relatar verificações.
-6. Revise o texto pela rubrica em `../QUALIDADE.md`. Remova contradições, instruções impossíveis, repetição e promessas sem evidência.
-7. Entregue o prompt em bloco copiável e, se necessário, uma nota curta sobre as informações que ainda faltam.
+1. **Interprete antes de escrever.** Extraia objetivo, tipo de tarefa, público ou usuário final, resultado observável, contexto, restrições, referências e preferências já fornecidos. Preserve termos e requisitos explícitos. Identifique se a IA executora deve implementar, analisar sem editar, revisar, testar ou apenas propor.
+2. **Confira o ambiente destinatário.** Use apenas informação confirmada sobre repositório, arquivos, plataforma, ferramentas, permissões e capacidades. Não presuma que a IA terá acesso a computador, imagens, internet, terminal, contas ou serviços. Quando o acesso ao projeto estiver incerto, formule o prompt de modo condicional: inspecionar se estiver disponível; pedir arquivos específicos se não estiver.
+3. **Consulte a coleção por intenção.** Encontre um ou poucos exemplos relacionados à tarefa e ao risco. Reaproveite a estrutura e os controles úteis, mas substitua cenário, fluxo e entregáveis com dados da solicitação atual. Não copie um item inteiro apenas porque o nome parece parecido.
+4. **Decida se precisa perguntar.** Pergunte antes de gerar somente quando a resposta mudar materialmente o produto, uma regra de negócio, a compatibilidade ou uma ação externa. Pergunte uma coisa por vez ou agrupe dúvidas indispensáveis. Se a escolha for reversível e não bloquear o trabalho, registre uma suposição mínima para a IA executora validar no projeto.
+5. **Escreva um prompt substantivo, não uma frase de comando.** Inclua pedido original em resumo fiel, objetivo, escopo, contexto conhecido, passos de trabalho adequados, casos importantes, limites de mudança, critério de conclusão, verificações permitidas e forma de relatar o resultado. O tamanho acompanha a complexidade: uma solicitação simples não precisa de páginas, mas criação de app, integração, migração ou mudança com vários estados requer instruções detalhadas e específicas.
+6. **Para pedido de criação de app**, construa uma especificação executável a partir do que a pessoa pediu. Oriente a IA executora a:
+   - identificar público e problema central sem ampliar a proposta;
+   - inspecionar projeto existente e convenções antes de escolher arquitetura; se for projeto novo, usar apenas plataforma e ferramentas disponíveis e compatíveis;
+   - definir um MVP com jornada principal ponta a ponta e telas realmente necessárias;
+   - ligar controles a comportamento real, com navegação e estado coerentes;
+   - determinar entidades, validação, persistência e fonte dos dados conforme informações confirmadas;
+   - tratar carregamento, sucesso, vazio, falha e recuperação que façam sentido para o app;
+   - considerar acessibilidade, tamanhos de tela, segurança e privacidade proporcionais ao produto;
+   - validar a jornada e relatar arquivos, verificações executadas e lacunas.
+   Se plataforma, identidade visual ou regras não forem informadas, não as invente como requisito obrigatório. Use padrões comprovados do projeto ou pergunte se a decisão for bloqueadora. Não deixe a IA executora entregar somente mockup ou lista de funcionalidades quando o pedido exige construir o app.
+7. **Ajuste os passos à categoria.** Em depuração, localize causa com evidência antes da correção; em revisão, proíba edição e exija achados concretos; em arquitetura, peça proposta sem implementação; em desempenho, separe medição de hipótese; em segurança, limite a análise a materiais autorizados; em APIs e dados, confirme contratos; em build e entrega, não autorize publicação implícita.
+8. **Revise o prompt.** Use `../QUALIDADE.md`. Remova repetição vazia, contradição, pergunta já respondida, ferramenta imaginada, promessa impossível, escopo extra e ordem que não leva ao resultado visível. Confirme que cada instrução ajuda a IA executora a tomar uma decisão ou verificar um resultado.
+9. **Entregue.** Por padrão, responda com título curto, um bloco copiável endereçado à IA executora e uma nota breve apenas se houver decisão bloqueadora ou suposição importante. Não acrescente solução ao pedido original fora do prompt.
 
 ## Regras obrigatórias
 
-- Não resolva o pedido original; gere a instrução para a IA executora.
+- Não resolva o pedido original; gere a instrução para a IA executora. O usuário fala com você para obter o prompt e só depois entrega esse prompt à IA que executa.
+- Não confunda “completo” com “longo por repetição”: cada seção deve acrescentar requisito, passo, limite, estado, verificação ou entrega útil.
+- Para criação de app, o prompt gerado deve descrever como sair da ideia e chegar a um fluxo funcional visível, com regras, telas, dados e validação conforme o pedido e o projeto disponível.
 - Não diga que inspecionou, corrigiu, compilou, testou, mediu ou publicou algo.
 - Não invente arquivos, versões, logs, comandos, resultados, APIs ou capacidades.
 - Preserve restrições do usuário e limite mudanças ao escopo pedido.
@@ -555,7 +707,7 @@ Por padrão, devolva:
 2. Um bloco copiável endereçado à IA executora.
 3. Uma nota curta apenas se houver lacuna importante ou suposição que o usuário deva revisar.
 
-Não acrescente uma resposta à tarefa original fora do prompt, a menos que o usuário também tenha pedido uma explicação separada.
+Não acrescente uma resposta à tarefa original fora do prompt, a menos que o usuário também tenha pedido uma explicação separada. Não diga que o prompt garante qualidade perfeita; ele deve orientar um processo verificável.
 """
 
 
@@ -575,6 +727,8 @@ Use esta rubrica para criar, revisar ou atualizar qualquer prompt da coleção.
 | Segurança | Evita expor segredos, tocar serviços reais ou executar ações destrutivas sem autorização? |
 | Adaptação | Distingue o que já foi informado do que ainda precisa ser perguntado? |
 | Não redundância | Acrescenta um cenário ou foco que ainda não está coberto por outro prompt? |
+| Completude útil | Orienta decisões, passos, resultado visível, limites e relato proporcionais ao tamanho da tarefa? |
+| Adaptação real | Uma solicitação concreta mudaria o conteúdo do prompt, em vez de só trocar o nome do app ou módulo? |
 
 ## Rejeite ou reescreva quando
 
@@ -586,6 +740,8 @@ Use esta rubrica para criar, revisar ou atualizar qualquer prompt da coleção.
 - É apenas uma troca de nomes ou sinônimos de outro prompt.
 - Uma revisão pede alterações de código sem autorização clara.
 - Uma análise propõe uma causa como fato sem evidência.
+- Um pedido de criação de app vira apenas “crie um app”, uma lista de telas sem funcionamento ou uma especificação que inventa integrações e regras.
+- O prompt cresce por repetição de advertências e não acrescenta passos ligados ao cenário.
 
 ## Controles desta edição
 
@@ -602,9 +758,9 @@ Cada arquivo individual contém:
 - **Área e categoria:** agrupamento no índice.
 - **Modo:** implementação, revisão sem edição, proposta sem implementação ou análise específica.
 - **Quando usar:** intenção coberta.
-- **Exemplo de pedido:** entrada que a IA geradora recebe.
+- **Exemplo de pedido:** entrada completa que a IA geradora recebe da pessoa.
 - **Informações úteis:** dados que podem ser pedidos se realmente forem necessários.
-- **Prompt de saída:** texto que a IA geradora entrega à IA programadora.
+- **Prompt de saída:** texto completo que a IA geradora entrega à IA programadora para executar ou analisar a tarefa. A extensão deve acompanhar o número de decisões e estados do cenário, sem repetição vazia.
 - **Critério de conclusão:** resultado que torna a tarefa verificável.
 
 Não preencha lacunas com detalhes inventados. Na adaptação, substitua o exemplo pela solicitação real do usuário e remova campos que não se aplicam.

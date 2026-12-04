@@ -13,6 +13,8 @@ Use esta rubrica para criar, revisar ou atualizar qualquer prompt da coleção.
 | Segurança | Evita expor segredos, tocar serviços reais ou executar ações destrutivas sem autorização? |
 | Adaptação | Distingue o que já foi informado do que ainda precisa ser perguntado? |
 | Não redundância | Acrescenta um cenário ou foco que ainda não está coberto por outro prompt? |
+| Completude útil | Orienta decisões, passos, resultado visível, limites e relato proporcionais ao tamanho da tarefa? |
+| Adaptação real | Uma solicitação concreta mudaria o conteúdo do prompt, em vez de só trocar o nome do app ou módulo? |
 
 ## Rejeite ou reescreva quando
 
@@ -24,6 +26,8 @@ Use esta rubrica para criar, revisar ou atualizar qualquer prompt da coleção.
 - É apenas uma troca de nomes ou sinônimos de outro prompt.
 - Uma revisão pede alterações de código sem autorização clara.
 - Uma análise propõe uma causa como fato sem evidência.
+- Um pedido de criação de app vira apenas “crie um app”, uma lista de telas sem funcionamento ou uma especificação que inventa integrações e regras.
+- O prompt cresce por repetição de advertências e não acrescenta passos ligados ao cenário.
 
 ## Controles desta edição
 

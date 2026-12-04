@@ -39,11 +39,11 @@
 | ENG-333 | [Propriedade de estado: falhas e recuperação](./eng-333-propriedade-de-estado-falhas-e-recuperacao.md) | falhas e recuperação |
 | ENG-334 | [Propriedade de estado: consistência e crescimento](./eng-334-propriedade-de-estado-consistencia-e-crescimento.md) | consistência e crescimento |
 | ENG-335 | [Propriedade de estado: migração incremental](./eng-335-propriedade-de-estado-migracao-incremental.md) | migração incremental |
-| ENG-336 | [Alternância de contas: responsabilidade e propriedade](./eng-336-altern-ncia-de-contas-responsabilidade-e-propriedade.md) | responsabilidade e propriedade |
-| ENG-337 | [Alternância de contas: ciclo de vida dos dados](./eng-337-altern-ncia-de-contas-ciclo-de-vida-dos-dados.md) | ciclo de vida dos dados |
-| ENG-338 | [Alternância de contas: falhas e recuperação](./eng-338-altern-ncia-de-contas-falhas-e-recuperacao.md) | falhas e recuperação |
-| ENG-339 | [Alternância de contas: consistência e crescimento](./eng-339-altern-ncia-de-contas-consistencia-e-crescimento.md) | consistência e crescimento |
-| ENG-340 | [Alternância de contas: migração incremental](./eng-340-altern-ncia-de-contas-migracao-incremental.md) | migração incremental |
+| ENG-336 | [Alternância de contas: responsabilidade e propriedade](./eng-336-alternancia-de-contas-responsabilidade-e-propriedade.md) | responsabilidade e propriedade |
+| ENG-337 | [Alternância de contas: ciclo de vida dos dados](./eng-337-alternancia-de-contas-ciclo-de-vida-dos-dados.md) | ciclo de vida dos dados |
+| ENG-338 | [Alternância de contas: falhas e recuperação](./eng-338-alternancia-de-contas-falhas-e-recuperacao.md) | falhas e recuperação |
+| ENG-339 | [Alternância de contas: consistência e crescimento](./eng-339-alternancia-de-contas-consistencia-e-crescimento.md) | consistência e crescimento |
+| ENG-340 | [Alternância de contas: migração incremental](./eng-340-alternancia-de-contas-migracao-incremental.md) | migração incremental |
 | ENG-341 | [Evolução de esquema: responsabilidade e propriedade](./eng-341-evolucao-de-esquema-responsabilidade-e-propriedade.md) | responsabilidade e propriedade |
 | ENG-342 | [Evolução de esquema: ciclo de vida dos dados](./eng-342-evolucao-de-esquema-ciclo-de-vida-dos-dados.md) | ciclo de vida dos dados |
 | ENG-343 | [Evolução de esquema: falhas e recuperação](./eng-343-evolucao-de-esquema-falhas-e-recuperacao.md) | falhas e recuperação |

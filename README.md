@@ -1,6 +1,6 @@
 # Prumo Prompts
 
-Biblioteca organizada de exemplos para uma IA que **cria prompts sob medida**. A IA geradora interpreta o pedido, consulta padrões desta coleção e entrega uma instrução clara para a IA que vai executar a tarefa.
+Biblioteca organizada de exemplos completos para uma IA que **cria prompts sob medida**. A IA geradora interpreta o pedido e monta uma instrução longa o bastante para orientar o trabalho real, adaptando objetivo, contexto, fluxo, limites e resultado à solicitação concreta. Os exemplos são referências para compor, não respostas para copiar sem entender.
 
 > O conteúdo inicial cobre Engenharia de código: 500 prompts individuais, em português, com exemplo de pedido e prompt correspondente. O repositório é uma biblioteca de referência; ele não treina um modelo automaticamente.
 
@@ -8,7 +8,7 @@ Biblioteca organizada de exemplos para uma IA que **cria prompts sob medida**. A
 
 | Área | Quantidade | Tipo de tarefa |
 |---|---:|---|
-| [Implementação de funcionalidades](prompts/engenharia-de-codigo/implementacao/README.md) | 50 | Implementação |
+| [Criação de apps e funcionalidades](prompts/engenharia-de-codigo/implementacao/README.md) | 50 | Implementação |
 | [Depuração e correção de bugs](prompts/engenharia-de-codigo/depuracao/README.md) | 50 | Investigação e correção |
 | [Revisão de código](prompts/engenharia-de-codigo/revisao/README.md) | 50 | Revisão sem edição |
 | [Refatoração e manutenção](prompts/engenharia-de-codigo/refatoracao/README.md) | 50 | Refatoração com comportamento preservado |
@@ -22,13 +22,15 @@ Biblioteca organizada de exemplos para uma IA que **cria prompts sob medida**. A
 ## Como usar
 
 1. Leia [as instruções da IA geradora](gerador/INSTRUCOES.md).
-2. Consulte a tabela da área e escolha exemplos próximos do pedido.
-3. A IA geradora adapta objetivo, contexto, ferramentas disponíveis, limites e resultado esperado.
-4. Entregue o prompt resultante à IA programadora. A IA geradora não afirma que executou a tarefa.
+2. Identifique o que a pessoa quer que a IA executora faça, o resultado observável e os limites informados.
+3. Consulte exemplos próximos na tabela da área. Combine apenas as partes pertinentes e reescreva tudo para o pedido atual.
+4. Entregue um prompt copiável, completo e específico; a IA geradora não executa a tarefa nem afirma ter usado ferramentas.
 
 ## Regras da coleção
 
 - Cada prompt tem ID estável, categoria, caso de uso, exemplo e critério específico de conclusão.
+- Cada arquivo contém um prompt detalhado com contexto, fluxo de trabalho, limites, critérios e formato de resposta; criação de apps orienta a IA a produzir um produto funcional, não apenas uma descrição ou tela estática.
+- A extensão serve à utilidade: não repita regras para inflar o texto e não reduza uma tarefa complexa a uma ordem vaga.
 - Prompts de revisão e arquitetura deixam explícito quando não devem editar código.
 - Nenhum exemplo autoriza inventar acesso ao repositório, comandos executados, evidências ou resultados.
 - Uma solicitação ambígua não vira uma ordem ampla: a IA geradora pede apenas a informação essencial ou registra uma suposição segura.

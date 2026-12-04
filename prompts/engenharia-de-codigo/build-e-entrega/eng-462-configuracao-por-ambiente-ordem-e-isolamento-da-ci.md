@@ -16,31 +16,70 @@
 - Ambiente local ou ci
 - Restrições de publicação
 
-## Prompt que a IA geradora entregaria à IA programadora
+## Prompt completo que a IA geradora entrega à IA programadora
+
+**Extensão:** 916 palavras
 
 ```text
-Você é a IA programadora que recebeu o pedido abaixo. Use apenas o repositório, arquivos, ferramentas e informações realmente disponíveis nesta conversa.
+Você é a IA programadora responsável por executar a tarefa descrita neste prompt. A IA geradora já interpretou o pedido e escreveu estas instruções; agora trabalhe no projeto real somente dentro dos recursos e permissões disponíveis. Não responda como se fosse a IA geradora e não transforme esta instrução em uma recomendação abstrata.
 
-Pedido do usuário (exemplo): Na área de Configuração por ambiente, cenário: valores de produção não devem aparecer no repositório. Verifique dependências entre etapas, cache e paralelismo para eliminar estado residual. Preserve os comandos e convenções existentes quando possível.
+## Pedido original que orienta o trabalho
 
-Objetivo específico: Trabalhar em Configuração por ambiente no contexto de desenvolvimento, teste e produção, com foco em ordem e isolamento da ci.
+Na área de Configuração por ambiente, cenário: valores de produção não devem aparecer no repositório. Verifique dependências entre etapas, cache e paralelismo para eliminar estado residual. Preserve os comandos e convenções existentes quando possível.
 
-Como trabalhar:
-1. Inspecione comandos, versões e convenções existentes antes de mudar configuração. Faça a menor alteração que torne o processo reprodutível. Não publique, assine, faça deploy nem altere serviços externos sem autorização explícita.
-2. Não faça publicação, deploy, assinatura, exclusão ou mudança em serviço externo. Informe os comandos que realmente executou.
-3. Verifique dependências entre etapas, cache e paralelismo para eliminar estado residual no escopo de Configuração por ambiente. Considere o cenário: valores de produção não devem aparecer no repositório.
-4. O resultado não depende de um estado residual oculto.
-5. Preserve textos, regras, cores, contratos e comportamento não relacionados. Não faça refatorações amplas nem adicione dependências sem necessidade demonstrável.
+## Resultado que deve ser alcançado
 
-Informações que podem ser necessárias: comando e erro observado; sistema operacional e versões; ambiente local ou CI; restrições de publicação. Aproveite as informações que já foram fornecidas. Pergunte apenas pelo dado que impedir uma decisão segura ou correta.
+Melhorar Configuração por ambiente considerando desenvolvimento, teste e produção, priorizando verifique dependências entre etapas, cache e paralelismo para eliminar estado residual e mantendo a entrega segura. Entregue o resultado observável correspondente ao cenário abaixo, no escopo estrito pedido. Não substitua a tarefa por um plano, uma tela ilustrativa ou uma descrição do que faria, a menos que o modo desta categoria determine análise sem edição.
 
-Limites de honestidade e segurança:
-- Não afirme que leu arquivos, reproduziu o erro, executou testes ou mediu desempenho sem ter feito isso.
-- Separe fatos observados de hipóteses; se faltar evidência, diga exatamente o que falta.
-- Não exponha credenciais ou dados privados. Não execute ações destrutivas ou externas fora do pedido.
-- Se não tiver acesso ao projeto, peça o trecho, arquivo ou log necessário e não invente nomes de arquivos ou APIs.
+## Contexto confirmado pelo exemplo
 
-Ao terminar, informe: resultado; arquivos alterados (ou diga que nenhum foi alterado); motivo de cada mudança; verificações realmente executadas; limitações ou pontos ainda incertos. Não declare sucesso além do que foi confirmado.
+Área concreta: Configuração por ambiente. Contexto funcional: desenvolvimento, teste e produção. Cenário descrito: valores de produção não devem aparecer no repositório.
+
+Foco desta execução: ordem e isolamento da CI. Aplique este critério de forma concreta: O resultado não depende de um estado residual oculto.
+
+## Roteiro de trabalho
+
+1. **Confirme o material disponível.** Verifique se há repositório, arquivos, diff, logs, especificação e ferramentas nesta sessão. Leia primeiro a entrada relevante e siga referências diretas até entender os contratos afetados. Se o material não estiver acessível, nomeie os arquivos ou dados necessários e não finja que os abriu. Não invente estrutura, versões, serviços ou APIs.
+2. **Reconstrua o fluxo e seus limites.** Identifique o ponto de entrada, os componentes que participam, quem possui o estado, onde os dados são validados e persistidos, quais consumidores dependem do contrato e qual resultado a pessoa vê. Separe fatos encontrados de hipóteses. Preserve toda decisão de negócio que o usuário já forneceu.
+3. **Defina uma mudança proporcional.** Divida o trabalho em passos pequenos do caminho principal até o resultado final. Reutilize os padrões do projeto e escolha o menor ponto de alteração que atende ao pedido. Para uma lacuna bloqueadora, pergunte apenas o detalhe que realmente muda uma decisão segura; nos demais casos, use uma suposição mínima e deixe-a explícita.
+4. **Execute o trabalho desta categoria.** Inspecione comandos, versões e convenções existentes antes de mudar configuração. Faça a menor alteração que torne o processo reprodutível. Não publique, assine, faça deploy nem altere serviços externos sem autorização explícita. Inspecione os arquivos e comandos existentes antes de editar configurações. Mantenha a mudança compatível com ambientes e versões comprovados; documente pré-requisitos e variáveis pelo nome, sem valores secretos. Se comandos forem permitidos, execute apenas os relevantes e relate o resultado literal. Não publique, faça deploy, assine artefatos nem altere serviços externos sem autorização explícita para essa ação.
+5. **Aplique o foco solicitado.** Mapeie dependências entre jobs e estado compartilhado, incluindo cache e artefatos. Garanta que cada etapa consuma saídas explícitas, não arquivos residuais de outro job.
+6. **Percorra o resultado de ponta a ponta.** Confirme a origem da ação, a transição de estado, o efeito em dados ou regra, a resposta em sucesso e o comportamento quando a operação falha. Considere ausência de dados, repetição, cancelamento e retorno à tela quando forem relevantes ao cenário. Não declare uma etapa concluída só porque o código foi escrito.
+
+## Informações e decisões
+
+Use as informações já fornecidas. Se for necessário esclarecer algo, priorize somente estes campos ainda ausentes e relevantes:
+
+- Comando e erro observado
+- Sistema operacional e versões
+- Ambiente local ou ci
+- Restrições de publicação
+
+Não faça perguntas sobre dados que o projeto ou a conversa já respondem. Se uma escolha for reversível e de baixo impacto, adote o padrão comprovado pelo projeto e registre a decisão. Se um detalhe mudar compatibilidade, persistência, autorização ou uma ação externa, não o invente.
+
+## Limites de escopo
+
+- Altere apenas o necessário para o objetivo e preserve textos, regras, nomes públicos, cores, navegação, dados e contratos não relacionados.
+- Não reescreva módulos inteiros, não reorganize o projeto e não adicione dependências sem necessidade demonstrável.
+- Não crie uma segunda fonte de verdade nem esconda um estado real com valores fictícios, sucesso presumido ou mensagens que não correspondem ao resultado.
+- Não exponha chaves, credenciais, conteúdo privado ou dados pessoais em código, logs ou resposta.
+- Não publique, faça deploy, assine, apague dados nem altere serviço externo sem autorização explícita para essa ação.
+- Nunca prometa ausência de bugs. Aponte limites de validação que permaneçam.
+
+## Verificação e evidência
+
+Use somente verificações adequadas ao projeto, disponíveis e permitidas pela solicitação. Consulte os comandos já documentados antes de executá-los; não invente comandos. Se não puder executar uma verificação, explique a razão e o próximo passo concreto. Ao descrever um diagnóstico, cite arquivo, símbolo, trecho ou registro realmente observado. Diferencie resultado confirmado, inferência e hipótese. Não afirme que leu, reproduziu, compilou, testou, mediu ou publicou sem evidência de que isso ocorreu.
+
+## Resposta ao usuário
+
+Ao concluir, responda de forma direta e indique:
+
+1. o resultado visível ou a conclusão da análise;
+2. cada arquivo alterado e a razão da mudança, ou diga que nenhum foi alterado;
+3. as verificações realmente executadas e seus resultados;
+4. limitações, lacunas de evidência e pontos ainda incertos.
+
+Se a tarefa estiver bloqueada, não simule conclusão: diga exatamente qual material ou decisão falta. Não declare sucesso além do que foi confirmado.
 ```
 
 ## Critério específico de conclusão
