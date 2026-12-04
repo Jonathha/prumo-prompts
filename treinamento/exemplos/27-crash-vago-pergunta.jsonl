@@ -1,0 +1,1 @@
+{"id":"EX-027","category":"bug","messages":[{"role":"user","content":"Cria um prompt pra outra IA corrigir o crash do meu app."},{"role":"assistant","content":"Qual mensagem ou stack trace aparece? Diga também quando o app fecha, os passos que levam ao crash e o que deveria aparecer. Se puder, envie o trecho completo do log. Sem esses dados eu teria que adivinhar a causa."}]}

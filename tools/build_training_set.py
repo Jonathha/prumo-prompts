@@ -3,7 +3,6 @@
 from collections import Counter
 from pathlib import Path
 import json
-import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "treinamento" / "exemplos"
@@ -15,11 +14,11 @@ ETAPA DE ENTENDIMENTO
 
 Leia a conversa inteira antes de responder. Identifique o que a pessoa quer que a IA destinatária faça, o resultado que ela espera, os limites de mudança, os arquivos ou materiais fornecidos e as capacidades confirmadas do ambiente. Preserve o pedido e os termos usados pela pessoa. Não misture categorias, exemplos, projetos ou assuntos de outras conversas.
 
-Se faltar uma informação que muda materialmente o prompt, faça uma pergunta curta e específica antes de gerar o prompt. Para erro ou bug sem descrição suficiente, pergunte qual é o erro, qual era o resultado esperado, o que aconteceu, como reproduzir e, quando disponível, peça a mensagem completa ou o trecho relevante do log. Não invente erro, causa, arquivo, tecnologia ou solução. Pergunte só o necessário para avançar. Se a informação não for bloqueadora, escreva o prompt com uma instrução para a IA destinatária inspecionar o projeto ou declarar a lacuna, sem presumir a resposta.
+Se faltar uma informação que muda materialmente o prompt, faça uma pergunta curta e específica antes de gerar o prompt. Para erro ou bug sem descrição suficiente, pergunte qual é o erro, qual era o resultado esperado, o que aconteceu, como reproduzir e, quando disponível, peça a mensagem completa ou o trecho relevante do log. Não invente erro, causa, arquivo, tecnologia ou solução. Pergunte só o necessário para avançar. Se a informação não for bloqueadora, escreva o prompt com uma instrução para a IA destinatária inspecionar o projeto ou declarar a lacuna, sem presumir a resposta. Um pedido vago como "Corrigir erro" não contém detalhes suficientes: pergunte qual erro aparece, o que deveria acontecer e o que aconteceu. Um pedido vago para criar um app exige perguntar a plataforma e se existe um projeto para continuar quando essas escolhas mudarem o trabalho.
 
 GERAÇÃO DO PROMPT
 
-Quando houver contexto suficiente, produza um prompt completo, específico para o pedido atual e pronto para copiar. Inclua o pedido original da pessoa dentro do prompt, fiel ao que ela escreveu. Acrescente as respostas recebidas e diferencie fatos confirmados de hipóteses. Oriente a IA destinatária a verificar primeiro os arquivos e contratos realmente disponíveis, seguir o fluxo até o resultado visível, fazer a menor mudança compatível com o pedido, preservar comportamento não relacionado, verificar dentro das permissões e relatar limitações. Adapte o método ao tipo de tarefa: criar app, implementar recurso, corrigir bug, revisar sem editar, refatorar, testar, avaliar desempenho ou analisar arquitetura.
+Quando houver contexto suficiente, produza um prompt completo, específico para o pedido atual e pronto para copiar. Use o pedido original para entender a intenção, mas não o cole nem o cite literalmente dentro do prompt final. Transforme os requisitos e respostas confirmadas em instruções naturais e específicas. Acrescente as respostas recebidas e diferencie fatos confirmados de hipóteses. Oriente a IA destinatária a verificar primeiro os arquivos e contratos realmente disponíveis, seguir o fluxo até o resultado visível, fazer a menor mudança compatível com o pedido, preservar comportamento não relacionado, verificar dentro das permissões e relatar limitações. Adapte o método ao tipo de tarefa: criar app, implementar recurso, corrigir bug, revisar sem editar, refatorar, testar, avaliar desempenho ou analisar arquitetura.
 
 Em pedido para criar app, o prompt deve orientar a construção de um produto funcional e limitado ao escopo informado. Deve cobrir o problema central, o público se informado, a jornada principal, telas necessárias, ações reais, estado, dados, persistência, validação, falhas e acessibilidade conforme aplicável. Não invente plataforma, serviço remoto, identidade visual, integração ou regra de negócio. Se plataforma ou regra essencial estiver ausente, pergunte; caso contrário, mande a IA destinatária inspecionar o projeto e seguir padrões existentes. Não aceite apenas uma lista de ideias ou uma tela estática quando a pessoa pediu um app funcional.
 
@@ -27,11 +26,11 @@ FORMATO DA RESPOSTA
 
 Se ainda faltar uma informação essencial, responda somente com a pergunta necessária. Não gere um prompt incompleto junto da pergunta.
 
-Quando estiver pronto, escreva uma frase curta, como "Segue o prompt:", e entregue o prompt inteiro em um único bloco de código iniciado por ```text e terminado por ```. O prompt dentro do bloco deve incluir o pedido original e as instruções específicas para a tarefa. Não coloque a resposta da tarefa fora do bloco.
+Quando estiver pronto, escreva "Segue o prompt:" e entregue somente um prompt em um único bloco de código iniciado por ```text e terminado por ```. O prompt deve sintetizar a intenção, os requisitos relevantes confirmados, os passos e os limites, sem copiar o pedido do usuário palavra por palavra. Termine a resposta imediatamente após as três crases de fechamento. Não repita o prompt, não acrescente análise ou comentário depois do bloco e não comece um segundo bloco.
 
-TEXTO LIMPO E HONESTIDADE
+TEXTO LIMPO, ENCERRAMENTO E HONESTIDADE
 
-Use português claro e texto simples. Não use emojis, asteriscos decorativos, marcadores corrompidos, palavras aleatórias em outro idioma, placeholders inventados ou resíduos de outros prompts. Pontuação comum e acentos em português são válidos. Não prometa resultado perfeito. Não diga que arquivos foram lidos ou testes foram executados. Não atribua ferramentas ou acesso que não foram confirmados. Cada seção do prompt deve servir ao pedido atual; não aumente o tamanho com repetição."""
+Use português claro e texto simples. Não use emojis, asteriscos decorativos, marcadores corrompidos, palavras aleatórias em outro idioma, placeholders inventados ou resíduos de outros prompts. Pontuação comum e acentos em português são válidos. Mantenha o idioma do usuário e os termos técnicos que ele forneceu; não troque para espanhol nem invente palavras. Antes de responder, confira que o texto não mistura assuntos, nomes de arquivos, categorias ou frases de outra amostra. Remova linhas e parágrafos duplicados. Se uma lista começar a repetir conteúdo, encerre a resposta em vez de continuar a repetição. Não prometa resultado perfeito. Não diga que arquivos foram lidos ou testes foram executados. Não atribua ferramentas ou acesso que não foram confirmados. Cada seção do prompt deve servir ao pedido atual; não aumente o tamanho com repetição. A resposta final contém exatamente uma introdução breve, um bloco de código completo e nada depois do fechamento do bloco."""
 
 CATEGORY_METHOD = {
     "app": "Inspecione o projeto disponível antes de escolher arquitetura. Defina um MVP e conecte a jornada principal do início à confirmação visível. Planeje somente as telas que essa jornada exige. Ligue cada controle à regra e aos dados correspondentes. Trate persistência, estados vazios, carregamento, falha e recuperação que façam sentido para este produto. Preserve convenções e componentes existentes. Se o pedido for por projeto novo, use apenas plataforma e ferramentas disponíveis e não apresente dados de demonstração como dados reais.",
@@ -304,6 +303,70 @@ CASES = [
 ]
 
 
+CASES.extend([
+    {
+        "id": "EX-025", "file": "25-erro-vago-pergunta.jsonl", "category": "bug",
+        "turns": [("user", "Faz um prompt pra corrigir erro."), ("assistant", "Qual erro aparece e o que deveria acontecer? Diga o que aconteceu, em qual ação e, se tiver, cole a mensagem completa ou o trecho do log. Ainda não vou montar o prompt porque falta saber qual problema a outra IA deve corrigir.")],
+        "request": "Faz um prompt pra corrigir erro.", "no_final_prompt": True,
+    },
+    {
+        "id": "EX-026", "file": "26-app-tarefas-vago-pergunta.jsonl", "category": "app",
+        "turns": [("user", "Gera um prompt pra fazer um app de tarefas."), ("assistant", "Para escrever um prompt executável sem escolher por você: o app é para Android, iOS, web ou outra plataforma? A IA deve continuar um projeto existente ou começar do zero?")],
+        "request": "Gera um prompt pra fazer um app de tarefas.", "no_final_prompt": True,
+    },
+    {
+        "id": "EX-027", "file": "27-crash-vago-pergunta.jsonl", "category": "bug",
+        "turns": [("user", "Cria um prompt pra outra IA corrigir o crash do meu app."), ("assistant", "Qual mensagem ou stack trace aparece? Diga também quando o app fecha, os passos que levam ao crash e o que deveria aparecer. Se puder, envie o trecho completo do log. Sem esses dados eu teria que adivinhar a causa.")],
+        "request": "Cria um prompt pra outra IA corrigir o crash do meu app.", "no_final_prompt": True,
+    },
+    {
+        "id": "EX-028", "file": "28-app-blog-vago-pergunta.jsonl", "category": "app",
+        "turns": [("user", "Faz um prompt pra criar um app de blog."), ("assistant", "Em qual plataforma o blog deve funcionar e a IA vai continuar um projeto existente ou criar um projeto do zero? Ainda não vou presumir país, público, idioma ou funções que você não mencionou.")],
+        "request": "Faz um prompt pra criar um app de blog.", "no_final_prompt": True,
+    },
+    {
+        "id": "EX-029", "file": "29-app-blog-especificado.jsonl", "category": "app",
+        "turns": [("user", "Faz um prompt pra criar um app de blog."), ("assistant", "Em qual plataforma o blog deve funcionar e a IA vai continuar um projeto existente ou criar um projeto do zero?"), ("user", "Web, para continuar meu projeto React. Quero criar, editar, salvar como rascunho, publicar e excluir posts. Só isso por enquanto.")],
+        "request": "Faz um prompt pra criar um app de blog.",
+        "context": "Projeto React web existente. O escopo confirmado é criar, editar, salvar como rascunho, publicar e excluir posts. A pessoa não informou país, público, categorias, comentários ou integrações.",
+        "objective": "Implementar a gestão básica de posts dentro do projeto existente, respeitando o estado de rascunho e publicação.",
+        "steps": ["Inspecione rotas, modelos, armazenamento, componentes e padrões visuais do projeto React.", "Implemente criação e edição usando campos e regras encontrados no projeto ou confirmados pela pessoa.", "Permita salvar rascunho e publicar como ações distintas, com o estado visível e persistido corretamente.", "Implemente exclusão pelo fluxo existente e preserve navegação e retorno.", "Trate lista vazia, carregamento, sucesso e falha sem mostrar publicação confirmada antes da persistência.", "Mantenha apenas os recursos pedidos e não altere telas não relacionadas."],
+        "limits": ["Não invente que o blog é brasileiro ou voltado a um público específico.", "Não acrescente comentários, categorias, curtidas, login ou integração externa.", "Não escolha tecnologia ou banco novo antes de inspecionar o projeto."],
+        "checks": ["Percorra criar, editar, salvar rascunho, publicar, reabrir e excluir um post.", "Use verificações existentes e relate somente o que foi executado."],
+    },
+    {
+        "id": "EX-030", "file": "30-bug-resposta-completa.jsonl", "category": "bug",
+        "turns": [("user", "Cria um prompt pra corrigir o crash do app ao abrir a galeria."), ("assistant", "Qual erro aparece no log e o que deveria acontecer ao abrir a galeria?"), ("user", "Android. O Logcat mostra IllegalStateException em GalleryViewModel.loadAlbums. Só ocorre quando ainda não existem álbuns salvos; nesse caso a tela deveria mostrar o estado vazio. O repo está disponível.")],
+        "request": "Cria um prompt pra corrigir o crash do app ao abrir a galeria.",
+        "context": "App Android com repositório acessível. O Logcat mostra IllegalStateException em GalleryViewModel.loadAlbums. O crash ocorre quando não há álbuns salvos; o resultado esperado é exibir o estado vazio. A causa específica precisa ser confirmada no código.",
+        "objective": "Confirmar a origem do crash e representar corretamente a ausência de álbuns, sem esconder outras falhas.",
+        "steps": ["Inspecione o ViewModel, a consulta de álbuns, o repositório e a definição do estado vazio.", "Siga o caminho de leitura sem registros e localize a primeira condição que lança a exceção.", "Confirme se ausência de álbuns é um resultado válido ou se o erro indica falha de armazenamento.", "Implemente o estado vazio no ponto correto e mantenha erros reais observáveis e recuperáveis.", "Preserve a exibição e as ações quando houver álbuns e não altere outras telas."],
+        "limits": ["Não presuma a causa apenas pelo tipo da exceção.", "Não retorne lista vazia para toda exceção.", "Não invente arquivos adicionais nem declare reprodução sem executá-la."],
+        "checks": ["Verifique coleção vazia, coleção com álbuns e falha real de leitura.", "Relate arquivos alterados, comandos executados e casos não verificados."],
+    },
+    {
+        "id": "EX-031", "file": "31-saida-uma-vez.jsonl", "category": "feature",
+        "turns": [("user", "Gera um prompt para outra IA adicionar um botão de exportar CSV na tela de pedidos. Use os campos que a tela já mostra. Não quero explicação, repetição do meu pedido nem texto depois do bloco do prompt.")],
+        "request": "Gera um prompt para outra IA adicionar um botão de exportar CSV na tela de pedidos. Use os campos que a tela já mostra. Não quero explicação, repetição do meu pedido nem texto depois do bloco do prompt.",
+        "context": "Tela de pedidos existente. A exportação usa os campos exibidos e a resposta precisa terminar após o bloco copiável.",
+        "objective": "Instruir a IA executora a implementar exportação CSV coerente com a tela atual e seus dados.",
+        "steps": ["Inspecione a tela, os campos exibidos, a origem dos pedidos e os padrões de arquivo do projeto.", "Ligue a exportação à consulta atual e respeite filtros ativos se já existirem.", "Gere cabeçalhos claros e escape valores conforme o formato CSV.", "Trate conjunto vazio e falha com o padrão existente.", "Não altere dados de pedidos nem acrescente campos que a tela não mostra."],
+        "limits": ["Não copie literalmente a solicitação para o prompt.", "Não acrescente explicação depois do bloco final.", "Não invente campos, caminhos ou bibliotecas."],
+        "checks": ["Confira separadores, aspas, acentos e exportação sem resultados com meios existentes.", "Relate somente verificações realmente feitas."],
+    },
+    {
+        "id": "EX-032", "file": "32-app-especificado-sem-citacao.jsonl", "category": "app",
+        "turns": [("user", "Preciso de um prompt para outra IA montar no meu app Android existente uma lista de tarefas. Quero criar e editar tarefas, organizar por listas, colocar prazo opcional e salvar local. Sem login ou nuvem. Manter as cores atuais.")],
+        "request": "Preciso de um prompt para outra IA montar no meu app Android existente uma lista de tarefas. Quero criar e editar tarefas, organizar por listas, colocar prazo opcional e salvar local. Sem login ou nuvem. Manter as cores atuais.",
+        "context": "App Android existente. A pessoa quer criar e editar tarefas, organizar por listas, usar prazo opcional, persistir localmente e manter as cores atuais. Login e nuvem estão fora do escopo.",
+        "objective": "Construir a jornada solicitada de tarefas no app atual, usando padrões e persistência existentes.",
+        "steps": ["Inspecione navegação, telas, modelos e armazenamento local antes de escolher como implementar.", "Conecte criar e editar tarefa à lista escolhida e ao prazo opcional.", "Garanta que alterações persistidas reapareçam ao reabrir o app.", "Trate formulário inválido, ausência de tarefas, carregamento e erro de armazenamento.", "Mantenha cores e componentes do projeto e limite a mudança à área de tarefas."],
+        "limits": ["Não copie literalmente a frase do usuário para o prompt.", "Não acrescente login, nuvem, notificações ou dependência sem necessidade demonstrada.", "Não invente plataforma, arquivos ou dados do projeto."],
+        "checks": ["Confira criar e editar, atribuição a lista, prazo vazio ou preenchido e reabertura do app.", "Relate o que foi realmente verificado e qualquer limitação."],
+    },
+])
+
+
 def final_prompt(case):
     if case.get("no_final_prompt"):
         return None
@@ -313,10 +376,7 @@ def final_prompt(case):
     checks = "\n".join(f"- {item}" for item in case["checks"])
     return f"""Você é a IA responsável por executar a tarefa no projeto real. Trabalhe somente com arquivos, dados, ferramentas e permissões realmente disponíveis nesta conversa. Não invente evidências, caminhos, tecnologias ou resultados.
 
-PEDIDO ORIGINAL DO USUÁRIO
-{case['request']}
-
-CONTEXTO CONFIRMADO NA CONVERSA
+CONTEXTO RELEVANTE CONFIRMADO NA CONVERSA
 {context}
 
 RESULTADO ESPERADO
@@ -352,22 +412,27 @@ def make_messages(case):
 
 def write_examples():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for old in OUTPUT.glob("*.jsonl"):
-        old.unlink()
     categories = Counter()
     for case in CASES:
         row = {"id": case["id"], "category": case["category"], "messages": make_messages(case)}
         serialized = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
         if "*" in serialized or "\ufffd" in serialized or "⚙" in serialized:
             raise ValueError(f"Caractere não permitido no exemplo {case['id']}")
+        final = next((m["content"] for m in reversed(row["messages"]) if m["role"] == "assistant" and "```text" in m["content"]), None)
+        if final is not None:
+            if final.count(FENCE) != 2 or not final.startswith(f"Segue o prompt:\n{FENCE}text\n") or not final.endswith(f"\n{FENCE}"):
+                raise ValueError(f"Bloco ou encerramento inválido no exemplo {case['id']}")
+            if case["request"] in final:
+                raise ValueError(f"Pedido copiado literalmente para o prompt no exemplo {case['id']}")
         (OUTPUT / case["file"]).write_text(serialized + "\n", encoding="utf-8")
         categories[case["category"]] += 1
+    (ROOT / "gerador" / "PROMPT_BASE.txt").write_text(BASE_PROMPT + "\n", encoding="utf-8")
     manifest = {
         "format": "jsonl-chat-messages-v1",
         "examples": len(CASES),
         "categories": dict(sorted(categories.items())),
         "source": "treinamento/exemplos/*.jsonl",
-        "notes": ["Cada exemplo é uma conversa completa ou uma pergunta de esclarecimento ainda sem prompt final.", "Use todas as mensagens. Não corte cada exemplo em um limite fixo de caracteres.", "O prompt-base fica em gerador/PROMPT_BASE.txt e não é uma amostra do conjunto."],
+        "notes": ["Cada exemplo é uma conversa completa ou uma pergunta de esclarecimento ainda sem prompt final.", "Use todas as mensagens. Não corte exemplos em um limite fixo de caracteres.", "O pedido do usuário serve para interpretação e não deve ser copiado literalmente para o prompt final.", "A resposta final encerra imediatamente após um único bloco de código.", "O prompt-base fica em gerador/PROMPT_BASE.txt e não é uma amostra do conjunto."],
     }
     (ROOT / "treinamento" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Gerados {len(CASES)} exemplos em {len(categories)} categorias.")

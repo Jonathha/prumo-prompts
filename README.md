@@ -1,24 +1,16 @@
 # Prumo Prompts
 
-Este repositório contém instruções e conversas para treinar uma IA que cria prompts para outras IAs. A IA geradora entende o pedido, pergunta o que for essencial e entrega um prompt específico, completo e copiável. Ela não executa o pedido original.
+Repositório de instruções e conversas para treinar uma IA que entende o pedido, pergunta quando falta contexto e gera um prompt completo para outra IA executar. A IA geradora não executa a tarefa.
 
-## Arquivos de treinamento
+## Treinamento
 
-Use somente os arquivos `treinamento/exemplos/*.jsonl` como exemplos de conversa. Cada linha é um registro independente no formato JSONL com `id`, `category` e `messages`. Leia todas as mensagens e todo o conteúdo; não corte amostras em um limite fixo de caracteres.
+Carregue `gerador/PROMPT_BASE.txt` separadamente como instrução de sistema. Para exemplos, use somente `treinamento/exemplos/*.jsonl` e preserve cada conversa inteira. Não use os outros arquivos do repositório como amostras e não corte textos em um limite fixo.
 
-Carregue `gerador/PROMPT_BASE.txt` como instrução de sistema da IA geradora. Esse arquivo não é uma amostra do conjunto. Não use os documentos de orientação, o código do gerador ou o restante do repositório como dados de treinamento.
+O prompt final deve sintetizar a intenção do usuário sem copiar o pedido literalmente. Se o pedido estiver vago, como “corrigir erro” ou “criar um app”, a IA pergunta o dado essencial antes de gerar. Quando houver contexto suficiente, ela entrega um único bloco de prompt e encerra ali.
 
-Algumas conversas terminam numa pergunta de esclarecimento. Isso é intencional: quando falta o erro, a plataforma, o contrato ou outro dado que muda o prompt, a IA pergunta antes de inventar. Depois de receber contexto suficiente, ela entrega a instrução para a IA executora em um único bloco `text`.
-
-## Estrutura
-
-- `gerador/PROMPT_BASE.txt`: instrução principal em texto simples.
-- `treinamento/exemplos/`: exemplos separados de conversas completas em português.
-- `treinamento/manifest.json`: total e categorias do conjunto.
-- `tools/build_training_set.py`: fonte reprodutível das amostras.
-- `FORMATO.md`: formato dos registros.
-- `QUALIDADE.md`: critérios para novos exemplos.
-
-## Atualizar o conjunto
-
-Edite os casos em `tools/build_training_set.py` e execute `python3 tools/build_training_set.py`. O gerador recria apenas os JSONL em `treinamento/exemplos/` e o manifesto. Ele não apaga documentos ou arquivos fora dessa pasta.
+- `treinamento/exemplos/`: conversas JSONL separadas por caso.
+- `treinamento/manifest.json`: total e categorias.
+- `treinamento/GERACAO.md`: requisitos de treinamento e encerramento na inferência.
+- `gerador/PROMPT_BASE.txt`: instrução principal da IA geradora.
+- `tools/build_training_set.py`: fonte dos exemplos e validador do formato.
+- `FORMATO.md` e `QUALIDADE.md`: contrato e critérios do conjunto.

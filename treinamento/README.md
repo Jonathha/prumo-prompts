@@ -1,9 +1,9 @@
 # Dados de treinamento
 
-Os arquivos JSONL desta pasta são as únicas amostras do conjunto. Cada arquivo é uma conversa independente, em português, com mensagens completas. Leia `manifest.json` para contagem e categorias.
+Os arquivos JSONL desta pasta são as amostras do conjunto. Cada arquivo é uma conversa independente, em português, com mensagens completas. Consulte `manifest.json` para contagem e categorias.
 
-Carregue `../gerador/PROMPT_BASE.txt` separadamente como instrução de sistema. Não treine o modelo lendo todos os arquivos do repositório. Não corte exemplos em um limite fixo de caracteres: mantenha a sequência completa de mensagens.
+Carregue `../gerador/PROMPT_BASE.txt` separadamente como instrução de sistema. Use somente os arquivos da pasta `exemplos` como conversas de treinamento. Não corte as mensagens em um limite fixo de caracteres.
 
-As amostras incluem conversas que param para pedir o erro ou outra informação essencial e conversas que concluem com um prompt pronto para copiar. A resposta final do gerador entrega o prompt em um único bloco de código `text`.
+Os exemplos incluem pedidos vagos que param para pedir esclarecimentos e pedidos suficientemente definidos que terminam com um prompt completo. O prompt final sintetiza o pedido sem copiá-lo literalmente e a resposta termina após um único bloco de código.
 
-Para regenerar o conjunto a partir dos casos revisáveis, execute `python3 tools/build_training_set.py`.
+Veja `GERACAO.md` para orientações sobre limites de mensagem, parada no fim do turno, repetição e validação da resposta gerada. Para atualizar os exemplos, edite os casos em `tools/build_training_set.py` e execute `python3 tools/build_training_set.py`. O script atualiza os casos conhecidos sem apagar amostras adicionais na pasta.

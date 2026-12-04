@@ -1,13 +1,13 @@
 {
   "format": "jsonl-chat-messages-v1",
-  "examples": 24,
+  "examples": 32,
   "categories": {
     "api": 2,
-    "app": 5,
-    "bug": 6,
+    "app": 9,
+    "bug": 9,
     "build": 1,
     "design": 1,
-    "feature": 2,
+    "feature": 3,
     "migration": 1,
     "refactor": 2,
     "review": 2,
@@ -17,7 +17,9 @@
   "source": "treinamento/exemplos/*.jsonl",
   "notes": [
     "Cada exemplo é uma conversa completa ou uma pergunta de esclarecimento ainda sem prompt final.",
-    "Use todas as mensagens. Não corte cada exemplo em um limite fixo de caracteres.",
+    "Use todas as mensagens. Não corte exemplos em um limite fixo de caracteres.",
+    "O pedido do usuário serve para interpretação e não deve ser copiado literalmente para o prompt final.",
+    "A resposta final encerra imediatamente após um único bloco de código.",
     "O prompt-base fica em gerador/PROMPT_BASE.txt e não é uma amostra do conjunto."
   ]
 }
