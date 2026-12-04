@@ -1,25 +1,21 @@
 {
   "format": "jsonl-chat-messages-v1",
-  "examples": 32,
-  "categories": {
-    "api": 2,
-    "app": 9,
-    "bug": 9,
-    "build": 1,
-    "design": 1,
-    "feature": 3,
-    "migration": 1,
-    "refactor": 2,
-    "review": 2,
-    "security": 1,
-    "tests": 1
-  },
-  "source": "treinamento/exemplos/*.jsonl",
+  "training_files": 52,
+  "architecture_files": 50,
+  "decision_files": 2,
+  "conversation_records": 66,
+  "architecture_records": 50,
+  "ask_for_context_records": 8,
+  "proceed_with_context_records": 8,
+  "source_globs": [
+    "treinamento/exemplos/ARQ-*.jsonl",
+    "treinamento/exemplos/DEC-*.jsonl"
+  ],
   "notes": [
-    "Cada exemplo é uma conversa completa ou uma pergunta de esclarecimento ainda sem prompt final.",
-    "Use todas as mensagens. Não corte exemplos em um limite fixo de caracteres.",
-    "O pedido do usuário serve para interpretação e não deve ser copiado literalmente para o prompt final.",
-    "A resposta final encerra imediatamente após um único bloco de código.",
-    "O prompt-base fica em gerador/PROMPT_BASE.txt e não é uma amostra do conjunto."
+    "O pedido original é usado para entender a intenção e não é copiado literalmente para o prompt final.",
+    "As conversas DEC-001 ensinam a fazer perguntas quando contexto essencial falta.",
+    "As conversas DEC-002 ensinam a gerar o prompt quando já há base suficiente, sem recusa desnecessária.",
+    "Cada resposta final termina imediatamente após um único bloco de código.",
+    "O prompt-base e os documentos não são exemplos do conjunto de treinamento."
   ]
 }

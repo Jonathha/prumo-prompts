@@ -1,1 +1,0 @@
-{"id":"EX-012","category":"refactor","messages":[{"role":"user","content":"Faz um prompt pra IA separar aquele arquivo grande em vários."},{"role":"assistant","content":"Qual arquivo ou caminho você quer separar e qual regra deve continuar igual durante a refatoração? Sem o alvo e o comportamento que precisa ser preservado, o prompt ficaria amplo demais."}]}

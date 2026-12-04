@@ -1,1 +1,0 @@
-{"id":"EX-009","category":"bug","messages":[{"role":"user","content":"Faz um prompt pra IA corrigir o erro do meu projeto."},{"role":"assistant","content":"Qual erro aparece e o que você fazia quando aconteceu? Cole a mensagem completa ou o trecho do log e diga qual resultado esperava. Sem essa informação eu teria que inventar o problema."}]}

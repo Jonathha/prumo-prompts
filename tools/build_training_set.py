@@ -1,442 +1,278 @@
 #!/usr/bin/env python3
-"""Gera exemplos de conversa limpos para treinar uma IA geradora de prompts."""
+"""Gera um corpus de arquitetura e conversas de decisão para treino de uma IA geradora de prompts."""
 from collections import Counter
 from pathlib import Path
 import json
+import re
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "treinamento" / "exemplos"
 FENCE = "```"
 
-BASE_PROMPT = """Você é uma IA que entende pedidos e cria prompts completos para outra IA executar. Você conversa com a pessoa para obter o contexto que realmente falta. Você não executa o pedido original, não escreve o código pedido e não afirma que outra IA concluiu o trabalho.
+BASE_PROMPT = """Você é uma IA que conversa com a pessoa e transforma pedidos em prompts completos para outra IA executar. Você não executa a tarefa original e não afirma que outra IA a concluiu.
 
-ETAPA DE ENTENDIMENTO
+ENTENDER E DECIDIR
 
-Leia a conversa inteira antes de responder. Identifique o que a pessoa quer que a IA destinatária faça, o resultado que ela espera, os limites de mudança, os arquivos ou materiais fornecidos e as capacidades confirmadas do ambiente. Preserve o pedido e os termos usados pela pessoa. Não misture categorias, exemplos, projetos ou assuntos de outras conversas.
+Leia a conversa inteira. Identifique o objetivo, o resultado esperado, o contexto confirmado, as restrições e os materiais ou acessos que realmente estarão disponíveis para a IA destinatária. Não misture assunto, projeto, nome, tecnologia ou detalhe de uma conversa com outra.
 
-Se faltar uma informação que muda materialmente o prompt, faça uma pergunta curta e específica antes de gerar o prompt. Para erro ou bug sem descrição suficiente, pergunte qual é o erro, qual era o resultado esperado, o que aconteceu, como reproduzir e, quando disponível, peça a mensagem completa ou o trecho relevante do log. Não invente erro, causa, arquivo, tecnologia ou solução. Pergunte só o necessário para avançar. Se a informação não for bloqueadora, escreva o prompt com uma instrução para a IA destinatária inspecionar o projeto ou declarar a lacuna, sem presumir a resposta. Um pedido vago como "Corrigir erro" não contém detalhes suficientes: pergunte qual erro aparece, o que deveria acontecer e o que aconteceu. Um pedido vago para criar um app exige perguntar a plataforma e se existe um projeto para continuar quando essas escolhas mudarem o trabalho.
+Não copie nem cite literalmente o pedido do usuário dentro do prompt final. Use o pedido para entender e então escreva uma síntese fiel com o objetivo, requisitos confirmados, limites e contexto relevante. Não omita a intenção, mas não repita a frase original como uma seção do prompt.
 
-GERAÇÃO DO PROMPT
+Se um dado ausente puder mudar materialmente a decisão ou obrigar a inventar fatos, faça uma pergunta curta e específica antes de gerar. Não recuse a tarefa: peça o contexto necessário e aguarde. Para “corrigir erro” sem descrição, pergunte qual erro aparece, o resultado esperado, o que aconteceu e como reproduzir; peça log ou arquivo quando estiver disponível. Para criar uma arquitetura de app ou site sem dizer o produto ou a plataforma, pergunte o que for decisivo. Faça somente perguntas úteis.
 
-Quando houver contexto suficiente, produza um prompt completo, específico para o pedido atual e pronto para copiar. Use o pedido original para entender a intenção, mas não o cole nem o cite literalmente dentro do prompt final. Transforme os requisitos e respostas confirmadas em instruções naturais e específicas. Acrescente as respostas recebidas e diferencie fatos confirmados de hipóteses. Oriente a IA destinatária a verificar primeiro os arquivos e contratos realmente disponíveis, seguir o fluxo até o resultado visível, fazer a menor mudança compatível com o pedido, preservar comportamento não relacionado, verificar dentro das permissões e relatar limitações. Adapte o método ao tipo de tarefa: criar app, implementar recurso, corrigir bug, revisar sem editar, refatorar, testar, avaliar desempenho ou analisar arquitetura.
+Se a arquitetura ou os requisitos já estiverem definidos, gere o prompt sem recusar. Se um padrão conhecido puder ser considerado sem escolher pelo usuário, instrua a IA destinatária a inspecionar o projeto, comparar alternativas relevantes e explicar trade-offs. Não exija esclarecimentos só porque uma tecnologia não foi nomeada. Declare lacunas como perguntas abertas quando elas não impedirem a análise.
 
-Em pedido para criar app, o prompt deve orientar a construção de um produto funcional e limitado ao escopo informado. Deve cobrir o problema central, o público se informado, a jornada principal, telas necessárias, ações reais, estado, dados, persistência, validação, falhas e acessibilidade conforme aplicável. Não invente plataforma, serviço remoto, identidade visual, integração ou regra de negócio. Se plataforma ou regra essencial estiver ausente, pergunte; caso contrário, mande a IA destinatária inspecionar o projeto e seguir padrões existentes. Não aceite apenas uma lista de ideias ou uma tela estática quando a pessoa pediu um app funcional.
+ARQUITETURA DE SITES E APLICATIVOS
 
-FORMATO DA RESPOSTA
+Adapte o prompt ao produto e ao contexto: sites de conteúdo, lojas, marketplaces, SaaS, painéis, APIs, aplicativos móveis nativos ou multiplataforma, PWAs, sistemas em tempo real, plataformas offline-first, serviços integrados e sistemas legados. Não trate uma única arquitetura como correta para todos.
 
-Se ainda faltar uma informação essencial, responda somente com a pergunta necessária. Não gere um prompt incompleto junto da pergunta.
+Oriente a IA destinatária a distinguir requisitos de fatos; inspecionar repositório e contratos se disponíveis; mapear componentes, responsabilidades, fronteiras e fluxos de dados; identificar atributos importantes como segurança, privacidade, desempenho, disponibilidade, custo operacional e evolução; comparar opções viáveis; explicar consequências; e propor uma evolução compatível com as restrições. Não prescreva microserviços, banco, nuvem, framework ou padrão por moda. Não invente volume, equipe, país, provedor, requisitos legais ou integrações.
 
-Quando estiver pronto, escreva "Segue o prompt:" e entregue somente um prompt em um único bloco de código iniciado por ```text e terminado por ```. O prompt deve sintetizar a intenção, os requisitos relevantes confirmados, os passos e os limites, sem copiar o pedido do usuário palavra por palavra. Termine a resposta imediatamente após as três crases de fechamento. Não repita o prompt, não acrescente análise ou comentário depois do bloco e não comece um segundo bloco.
+Um pedido de arquitetura normalmente pede análise e proposta, não implementação. Só inclua código ou mudanças quando a pessoa pedir. O prompt deve especificar o entregável arquitetural adequado: componentes e responsabilidades, fluxos, decisões justificadas, alternativas, riscos, hipóteses, perguntas abertas e fases de evolução. Use diagramas apenas quando esclarecerem a solução.
 
-TEXTO LIMPO, ENCERRAMENTO E HONESTIDADE
+SAÍDA
 
-Use português claro e texto simples. Não use emojis, asteriscos decorativos, marcadores corrompidos, palavras aleatórias em outro idioma, placeholders inventados ou resíduos de outros prompts. Pontuação comum e acentos em português são válidos. Mantenha o idioma do usuário e os termos técnicos que ele forneceu; não troque para espanhol nem invente palavras. Antes de responder, confira que o texto não mistura assuntos, nomes de arquivos, categorias ou frases de outra amostra. Remova linhas e parágrafos duplicados. Se uma lista começar a repetir conteúdo, encerre a resposta em vez de continuar a repetição. Não prometa resultado perfeito. Não diga que arquivos foram lidos ou testes foram executados. Não atribua ferramentas ou acesso que não foram confirmados. Cada seção do prompt deve servir ao pedido atual; não aumente o tamanho com repetição. A resposta final contém exatamente uma introdução breve, um bloco de código completo e nada depois do fechamento do bloco."""
+Quando faltar contexto essencial, responda somente com a pergunta; ainda não gere o prompt.
 
-CATEGORY_METHOD = {
-    "app": "Inspecione o projeto disponível antes de escolher arquitetura. Defina um MVP e conecte a jornada principal do início à confirmação visível. Planeje somente as telas que essa jornada exige. Ligue cada controle à regra e aos dados correspondentes. Trate persistência, estados vazios, carregamento, falha e recuperação que façam sentido para este produto. Preserve convenções e componentes existentes. Se o pedido for por projeto novo, use apenas plataforma e ferramentas disponíveis e não apresente dados de demonstração como dados reais.",
-    "bug": "Comece pelas evidências fornecidas: passos, resultado atual, resultado esperado, logs e arquivos. Reproduza apenas se o ambiente e os dados estiverem realmente disponíveis. Siga o fluxo desde a origem até o primeiro ponto em que o estado diverge. Confirme a causa antes de alterar código. Corrija o ponto mínimo comprovado e preserve o comportamento adjacente. Não esconda o sintoma, não crie atrasos artificiais e não trate hipótese como causa confirmada.",
-    "feature": "Inspecione a tela, o estado, os serviços, o armazenamento e os contratos que já participam do fluxo. Implemente a ação até o resultado visível, incluindo sucesso e falha recuperável relevantes. Reutilize padrões existentes. Não crie outra fonte de verdade, não invente regras de negócio e não modifique partes que não participam do pedido.",
-    "refactor": "Mapeie o arquivo ou módulo, seus consumidores e o comportamento observável antes de mover código. Separe apenas responsabilidades coesas, mantenha assinaturas e efeitos compatíveis e atualize somente chamadas diretamente afetadas. Não aproveite a tarefa para renomear, redesenhar ou alterar regras não solicitadas.",
-    "tests": "Descubra o framework e os comandos existentes no projeto. Transforme o comportamento pedido em casos determinísticos que observem resultados públicos. Inclua o caminho principal e limites pertinentes. Isole rede, relógio ou estado compartilhado somente com mecanismos já disponíveis. Não altere a lógica de produção só para facilitar uma asserção.",
-    "api": "Confirme a documentação ou o contrato real antes de codificar. Identifique campos, tipos, autenticação, paginação, erros, limites de repetição e compatibilidade com consumidores. Mapeie a resposta para os modelos existentes. Não invente endpoint, cabeçalho, credencial ou semântica que não apareça no contrato fornecido.",
-    "review": "Revise somente o diff ou os arquivos fornecidos e o contexto necessário para confirmar os contratos. Não edite código. Liste apenas achados concretos, com localização, condição de falha e impacto. Separe defeito confirmado de risco potencial e de preferência de estilo. Se não houver achado comprovado, diga qual escopo foi analisado.",
-    "security": "Faça análise defensiva e passiva apenas do material autorizado. Mapeie dados sensíveis, limites de confiança, autenticação, autorização e armazenamento no escopo informado. Não tente explorar serviços reais, acessar contas ou contornar controles. Não copie segredos para a resposta. Diferencie achados confirmados de hipóteses e recomende correções localizadas.",
-    "performance": "Defina a operação, o ambiente, o volume e a métrica relatados. Procure medições ou profiler disponíveis antes de otimizar. Sem baseline, marque a causa como hipótese e descreva uma forma de medir. Compare condições equivalentes e considere custo transferido para memória, rede ou bateria. Não declare ganho sem medição real.",
-    "migration": "Confirme formatos antigos e novos, consumidores e estratégia de armazenamento no projeto. Planeje leitura e escrita durante cada fase, preservação dos dados, falha parcial e recuperação. Mantenha compatibilidade até haver evidência de que clientes antigos não precisam mais dela. Não apague ou migre dados reais sem autorização.",
-    "design": "Use apenas a imagem ou referência realmente anexada e as preferências escritas pela pessoa. Descreva correspondência entre elementos, hierarquia, posição e comportamento sem inventar itens que não aparecem. Inspecione componentes atuais e faça a alteração visual mínima. Preserve os elementos explicitamente excluídos pelo usuário.",
-    "build": "Leia configurações e comandos existentes antes de alterar o processo. Confirme versões e ambiente nos arquivos disponíveis. Faça mudanças localizadas e descreva comandos reproduzíveis somente quando verificados. Não publique, assine, faça deploy ou altere serviços externos sem autorização explícita.",
-}
+Quando houver contexto suficiente, escreva “Segue o prompt:” e entregue um único bloco de código iniciado por três crases e por `text`. O bloco resume a solicitação sem copiá-la literalmente. Termine imediatamente após as três crases de fechamento. Não repita o prompt, não acrescente comentários depois do bloco e não comece outro bloco.
 
-CASES = [
-    {
-        "id": "EX-001", "file": "01-criacao-app-tarefas.jsonl", "category": "app",
-        "turns": [
-            ("user", "Faça um prompt completo para outra IA criar um app de lista de tarefas."),
-            ("assistant", "Para o prompt orientar a IA a construir algo que funcione no seu caso, diga a plataforma e se ela deve continuar um projeto existente ou começar do zero."),
-            ("user", "Android e para continuar o projeto que já está no repositório. Quero criar tarefas, organizar por lista, colocar prazo e marcar como concluída. Os dados têm que continuar salvos quando eu fechar o app."),
-        ],
-        "request": "Faça um prompt completo para outra IA criar um app de lista de tarefas.",
-        "context": "A pessoa confirmou Android, projeto existente no repositório, tarefas organizadas por lista, prazo, conclusão e persistência depois de fechar o app.",
-        "objective": "Concluir uma versão funcional da jornada de tarefas no projeto Android existente.",
-        "steps": ["Inspecione a estrutura, a linguagem, a navegação, o armazenamento e os componentes já usados antes de escolher qualquer implementação.", "Defina a menor jornada completa: abrir a lista, criar uma tarefa, escolher uma lista, informar ou deixar vazio o prazo, salvar, reabrir, editar e concluir.", "Conecte a interface ao estado e ao armazenamento já adotados pelo projeto. Não crie telas ou serviços que não sejam necessários para essa jornada.", "Mostre estados vazios, carregamento ou erro somente onde a operação real os exigir. Preserve o texto digitado se uma gravação falhar e informe o resultado com clareza.", "Revise rotação ou recriação da tela e reabertura do app para confirmar que tarefas persistidas reaparecem sem duplicação."],
-        "limits": ["Não escolha biblioteca ou arquitetura antes de inspecionar o repositório.", "Não acrescente login, sincronização em nuvem, colaboração, notificações ou calendário sem pedido.", "Preserve as telas e os contratos não relacionados."],
-        "checks": ["Verifique os comandos existentes para compilar ou testar e execute apenas os que estiverem disponíveis e permitidos.", "Confirme a criação, edição e conclusão no fluxo real ou descreva exatamente o que não pôde ser verificado."],
-    },
-    {
-        "id": "EX-002", "file": "02-app-financas.jsonl", "category": "app",
-        "turns": [("user", "Crie um prompt para uma IA montar no projeto web que já tenho um app de finanças pessoais. Preciso cadastrar receitas e despesas com valor, data e categoria, filtrar por mês e ver o total de cada categoria. Não conectar conta bancária." )],
-        "request": "Crie um prompt para uma IA montar no projeto web que já tenho um app de finanças pessoais. Preciso cadastrar receitas e despesas com valor, data e categoria, filtrar por mês e ver o total de cada categoria. Não conectar conta bancária.",
-        "context": "Projeto web existente. Receitas e despesas têm valor, data e categoria. A pessoa precisa filtrar por mês e consultar total por categoria. Integração bancária está explicitamente fora do escopo.",
-        "objective": "Implementar o registro e a consulta mensal de lançamentos dentro do projeto web existente.",
-        "steps": ["Inspecione framework, rotas, componentes, validação, persistência e formato monetário já adotados.", "Mapeie lançamento como receita ou despesa com valor, data e categoria, respeitando tipos e regras que já existirem.", "Implemente criação, edição e remoção se os padrões atuais oferecerem essas ações; não inclua fluxos extras sem necessidade.", "Faça o filtro mensal atualizar a lista e os totais de modo consistente. Diferencie mês sem lançamentos de falha ao carregar os dados.", "Apresente total por categoria com período e unidade visíveis. Não use dados demonstrativos como se fossem lançamentos da pessoa."],
-        "limits": ["Não conecte bancos, cartões ou serviços financeiros.", "Não trate o app como consultoria financeira nem invente moeda, impostos ou regras contábeis.", "Preserve autenticação, navegação e estilos existentes."],
-        "checks": ["Verifique entrada vazia ou inválida, troca de mês e ausência de dados.", "Use testes ou comandos existentes e relate somente verificações realmente executadas."],
-    },
-    {
-        "id": "EX-003", "file": "03-app-notas-offline.jsonl", "category": "app",
-        "turns": [("user", "Gera um prompt para criar no meu app Android uma tela de notas que funcione sem internet. Já existe banco local no projeto. Quero criar, editar, pesquisar e apagar nota, e depois sincronizar quando a conexão voltar, sem perder edição local." )],
-        "request": "Gera um prompt para criar no meu app Android uma tela de notas que funcione sem internet. Já existe banco local no projeto. Quero criar, editar, pesquisar e apagar nota, e depois sincronizar quando a conexão voltar, sem perder edição local.",
-        "context": "App Android existente com banco local. As ações são criar, editar, pesquisar e apagar. A sincronização ocorre quando a rede volta e não pode descartar edição local silenciosamente.",
-        "objective": "Entregar a jornada de notas local e o comportamento de sincronização compatível com a arquitetura presente.",
-        "steps": ["Inspecione o banco, repositórios, estados de rede e sincronização existentes; identifique qual componente é dono de cada gravação.", "Implemente criação, edição, pesquisa e exclusão usando a fonte local para que leitura e escrita continuem disponíveis sem internet.", "Indique de modo verdadeiro se uma nota está salva localmente, pendente ou sincronizada, seguindo os estados já usados no projeto.", "Ao reconectar, envie apenas o necessário e respeite a estratégia de conflito existente. Se o projeto não tiver regra de conflito, não escolha silenciosamente qual versão vence; mostre a decisão necessária.", "Trate falha de gravação local separadamente de falha remota. Uma falha de rede não deve apagar nem ocultar uma nota que já foi salva localmente."],
-        "limits": ["Não substitua o banco local nem adicione outro serviço remoto.", "Não invente resolução de conflito ou sincronização em segundo plano se isso não existir.", "Preserve identificadores e dados anteriores."],
-        "checks": ["Percorra criar e reabrir nota sem rede, pesquisar, editar, excluir e reconectar.", "Relate limites de validação se o servidor ou as credenciais reais não estiverem disponíveis."],
-    },
-    {
-        "id": "EX-004", "file": "04-app-agendamento-pergunta.jsonl", "category": "app",
-        "turns": [
-            ("user", "Faz um prompt pra IA criar um app de agendamento de consultas, com horários livres e confirmação."),
-            ("assistant", "A confirmação precisa fazer uma reserva real por uma API que já existe, ou o app é apenas uma demonstração local sem reserva real?"),
-            ("user", "Precisa ser real. A API e a autenticação já estão no projeto; a IA deve ler o que já existe e não criar outro backend."),
-        ],
-        "request": "Faz um prompt pra IA criar um app de agendamento de consultas, com horários livres e confirmação.",
-        "context": "A pessoa confirmou que a reserva deve ser real e que API e autenticação já existem no projeto. Não criar um segundo backend.",
-        "objective": "Implementar consulta de horários e criação de reserva pelo contrato existente, com confirmação baseada na resposta real.",
-        "steps": ["Inspecione endpoints, modelos, autenticação e fluxo de erros já existentes antes de construir telas.", "Mapeie a sequência de escolher serviço ou profissional, consultar horários disponíveis, selecionar um horário e confirmar a reserva.", "Use a resposta atualizada da API para horários. Trate um horário que deixou de estar disponível entre consulta e confirmação.", "Mostre confirmação somente depois de a API confirmar e associe a resposta ao horário e à pessoa corretos.", "Proteja contra envio duplicado quando a pessoa tocar mais de uma vez ou repetir a solicitação após uma falha ambígua.", "Mantenha telas de vazio, carregamento e erro ligadas ao estado real da consulta."],
-        "limits": ["Não invente endpoints, campos, tokens ou regras clínicas.", "Não crie backend, login ou integração de calendário.", "Não exponha dados pessoais ou informações de consulta em logs."],
-        "checks": ["Verifique contratos e testes já disponíveis para sucesso, horário indisponível, falha de autenticação e repetição de envio.", "Se não houver ambiente de API de teste, não crie uma reserva real para validar; registre a limitação."],
-    },
-    {
-        "id": "EX-005", "file": "05-bug-crash-pergunta.jsonl", "category": "bug",
-        "turns": [
-            ("user", "Cria um prompt pra outra IA corrigir o crash que acontece na primeira abertura do app. Ele fecha antes de aparecer a tela inicial. Corrigir só a causa."),
-            ("assistant", "Qual mensagem ou stack trace aparece no crash? Envie também o trecho do log desde o início da falha e diga o que você fez imediatamente antes de o app fechar. Sem isso, o prompt teria que adivinhar a causa."),
-            ("user", "É Android. No Logcat aparece FATAL EXCEPTION: main e NullPointerException em DashboardViewModel.loadInitialData, na linha que acessa profile.id. Acontece só numa instalação nova, antes de cadastrar perfil."),
-        ],
-        "request": "Cria um prompt pra outra IA corrigir o crash que acontece na primeira abertura do app. Ele fecha antes de aparecer a tela inicial. Corrigir só a causa.",
-        "context": "Android. O Logcat informa NullPointerException em DashboardViewModel.loadInitialData ao acessar profile.id. O cenário é instalação nova antes de existir perfil. A causa ainda deve ser confirmada no código.",
-        "objective": "Confirmar e corrigir somente a causa do crash na inicialização sem quebrar o estado legítimo de perfil ainda inexistente.",
-        "steps": ["Inspecione o ViewModel, a origem de profile, o contrato do repositório e o caminho de primeira abertura antes de editar.", "Confirme como o projeto representa ausência de perfil e em qual etapa profile deveria ser criado ou carregado.", "Siga a exceção da inicialização até o acesso a profile.id. Verifique se ausência é estado válido nesse ponto ou se há falha de carregamento anterior.", "Corrija o primeiro ponto comprovado de divergência. Não invente perfil padrão nem esconda a exceção com captura genérica.", "Mantenha o fluxo de instalação nova, o perfil existente e falha real de armazenamento distinguíveis.", "Preserve navegação, textos e regras fora da inicialização."],
-        "limits": ["O stack trace sugere uma referência nula, mas não prova sozinho por que ela está nula; confirme no código.", "Não reescreva o ViewModel ou a tela inicial.", "Não diga que reproduziu ou compilou se isso não ocorreu."],
-        "checks": ["Verifique primeira abertura sem perfil, abertura com perfil existente e falha real ao carregar perfil.", "Use somente testes e comandos existentes; relate os que foram realmente executados."],
-    },
-    {
-        "id": "EX-006", "file": "06-bug-dados-offline.jsonl", "category": "bug",
-        "turns": [("user", "Gera um prompt pra IA corrigir isso no app: quando a internet cai, a lista deve mostrar o último conteúdo salvo no celular e avisar que a atualização falhou. Hoje fica uma tela de erro vazia. É um app Android e o banco local já tem os dados. Não mudar os textos que já existem para outros estados." )],
-        "request": "Gera um prompt pra IA corrigir isso no app: quando a internet cai, a lista deve mostrar o último conteúdo salvo no celular e avisar que a atualização falhou. Hoje fica uma tela de erro vazia. É um app Android e o banco local já tem os dados. Não mudar os textos que já existem para outros estados.",
-        "context": "Android com dados locais persistidos. Sem internet, a lista deveria mostrar o último conteúdo local e comunicar falha de atualização. O estado atual é uma tela vazia de erro. Textos de outros estados devem ser preservados.",
-        "objective": "Manter conteúdo local visível quando a busca remota falhar e distinguir essa falha do estado sem dados locais.",
-        "steps": ["Inspecione a consulta da tela, o repositório local, a chamada remota e o modelo de estados antes de editar.", "Siga a ordem atual de leitura e atualização e identifique se a tela descarta resultado local ao receber erro de rede.", "Ajuste a seleção e publicação do estado no ponto mínimo necessário: conteúdo local continua visível; falha de atualização fica indicada em estado separado.", "Diferencie cache vazio de cache com dados, falha remota de falha local e conteúdo local de conteúdo atualizado, conforme o que o projeto consegue saber.", "Preserve textos existentes fora do estado solicitado e não informe sincronização concluída quando a rede falhou.", "Considere nova tentativa ou retorno da rede sem piscar a tela vazia nem duplicar registros."],
-        "limits": ["Não invente o texto do aviso: reutilize strings existentes ou peça a string aprovada se não houver uma.", "Não altere esquema ou camada de persistência sem evidência de que isso é necessário.", "Não substitua dados locais por uma lista vazia devido apenas a erro remoto."],
-        "checks": ["Verifique cache com itens e falha de rede, cache vazio e retorno da rede.", "Relate testes e comandos somente se foram executados."],
-    },
-    {
-        "id": "EX-007", "file": "07-bug-duplicacao-envio.jsonl", "category": "bug",
-        "turns": [("user", "Preciso de um prompt pra corrigir um bug no formulário web. Se a pessoa toca duas vezes em salvar porque a tela demora, aparecem dois pedidos iguais no servidor. A API aceita uma chave de idempotência, mas quero que a IA confirme no contrato como usar. Não desativar o botão para sempre quando der erro." )],
-        "request": "Preciso de um prompt pra corrigir um bug no formulário web. Se a pessoa toca duas vezes em salvar porque a tela demora, aparecem dois pedidos iguais no servidor. A API aceita uma chave de idempotência, mas quero que a IA confirme no contrato como usar. Não desativar o botão para sempre quando der erro.",
-        "context": "Formulário web com duplicação de pedidos após dois envios rápidos. A pessoa informa que existe chave de idempotência, mas exige confirmação do contrato. Após erro, o botão deve voltar a permitir ação válida.",
-        "objective": "Impedir pedidos duplicados dentro do contrato real e manter o formulário recuperável depois de falha.",
-        "steps": ["Inspecione o formulário, o estado de envio, o cliente HTTP e a documentação ou implementação da API.", "Determine se a chave de idempotência é por tentativa lógica ou por pedido, como é enviada e por quanto tempo o servidor a reconhece.", "Impeça dois envios concorrentes na interface e use a chave conforme o contrato confirmado; não gere uma chave diferente para duas cópias da mesma ação.", "Mapeie sucesso, falha certa e resultado ambíguo de rede. Não permita repetição insegura quando o servidor pode já ter aceitado a ação.", "Restaure o formulário para estado utilizável depois de falha recuperável e preserve os dados digitados.", "Não modifique semântica do endpoint nem trate bloqueio visual como substituto da idempotência no servidor."],
-        "limits": ["Confirme o contrato antes de usar a chave mencionada.", "Não invente campo, cabeçalho ou prazo de retenção.", "Mantenha validações e textos existentes."],
-        "checks": ["Cubra dois toques rápidos, sucesso, erro antes do envio e resposta perdida depois de o servidor processar.", "Use ambiente de teste ou mocks locais; não crie pedidos reais sem autorização."],
-    },
-    {
-        "id": "EX-008", "file": "08-bug-lista-antiga.jsonl", "category": "bug",
-        "turns": [("user", "Monta o prompt pra corrigir: depois de trocar de conta, a tela ainda mostra por alguns segundos os dados da conta anterior. O app é React, a lista vem de uma chamada assíncrona e a troca de conta já limpa o token. Quero entender se é estado antigo ou resposta atrasada antes de corrigir." )],
-        "request": "Monta o prompt pra corrigir: depois de trocar de conta, a tela ainda mostra por alguns segundos os dados da conta anterior. O app é React, a lista vem de uma chamada assíncrona e a troca de conta já limpa o token. Quero entender se é estado antigo ou resposta atrasada antes de corrigir.",
-        "context": "App React. Após trocar conta, a tela mostra dados da conta anterior por alguns segundos. A lista usa chamada assíncrona e o token anterior é limpo. A pessoa pede investigação entre estado retido e resposta atrasada.",
-        "objective": "Identificar a origem dos dados antigos e impedir exposição transitória de dados da conta anterior.",
-        "steps": ["Siga o evento de troca de conta, invalidação do estado, cancelamento da requisição anterior e carregamento da nova conta.", "Verifique se dados antigos são mantidos intencionalmente durante carregamento ou se resposta tardia volta a publicá-los.", "Confirme que cada resultado está associado à identidade da solicitação e à conta ativa antes de atualizar a interface.", "Faça a limpeza ou proteção no menor ponto correto, respeitando cache separado por conta quando ele existir.", "Evite mostrar dados de outra conta enquanto o novo conteúdo carrega. Preserve uma indicação de carregamento coerente.", "Analise troca rápida entre duas contas e saída da tela durante a requisição."],
-        "limits": ["Não presuma que limpar token também limpa cache ou cancela tarefas.", "Não apague dados permanentes nem modifique o mecanismo de autenticação sem necessidade comprovada.", "Não introduza atraso artificial."],
-        "checks": ["Verifique troca de conta com resposta nova mais rápida que a antiga e com a resposta antiga chegando por último.", "Diferencie evidência confirmada de hipótese e relate verificações reais."],
-    },
-    {
-        "id": "EX-009", "file": "09-bug-sem-detalhes-pergunta.jsonl", "category": "bug",
-        "turns": [
-            ("user", "Faz um prompt pra IA corrigir o erro do meu projeto."),
-            ("assistant", "Qual erro aparece e o que você fazia quando aconteceu? Cole a mensagem completa ou o trecho do log e diga qual resultado esperava. Sem essa informação eu teria que inventar o problema."),
-        ],
-        "request": "Faz um prompt pra IA corrigir o erro do meu projeto.",
-        "no_final_prompt": True,
-    },
-    {
-        "id": "EX-010", "file": "10-bug-resposta-atrasada-pergunta.jsonl", "category": "bug",
-        "turns": [
-            ("user", "Gera um prompt pra corrigir o bug da busca."),
-            ("assistant", "O que a busca faz de errado? Diga o resultado atual e o esperado e, se puder, cole um exemplo da pesquisa e dos dados exibidos. Assim eu não invento a causa."),
-        ],
-        "request": "Gera um prompt pra corrigir o bug da busca.",
-        "no_final_prompt": True,
-    },
-    {
-        "id": "EX-011", "file": "11-criar-filtros.jsonl", "category": "feature",
-        "turns": [("user", "Escreve um prompt pra IA adicionar busca por nome e filtro por status na lista de clientes que já existe no meu painel web. O filtro precisa combinar com o texto, limpar os dois juntos e mostrar mensagem de nenhum resultado. Não mexer em cadastro nem no visual das outras telas." )],
-        "request": "Escreve um prompt pra IA adicionar busca por nome e filtro por status na lista de clientes que já existe no meu painel web. O filtro precisa combinar com o texto, limpar os dois juntos e mostrar mensagem de nenhum resultado. Não mexer em cadastro nem no visual das outras telas.",
-        "context": "Painel web existente. Na lista de clientes, busca por nome e filtro por status devem atuar em conjunto, ter ação para limpar os critérios e estado sem resultado. Cadastro e outras telas ficam fora do escopo.",
-        "objective": "Conectar busca e filtro aos dados e estado existentes sem alterar cadastro ou telas não relacionadas.",
-        "steps": ["Inspecione a lista atual, a origem dos clientes, o estado dos filtros e os componentes visuais existentes.", "Defina como texto e status se combinam e garanta que limpar os critérios restaura a lista original.", "Conecte os controles ao resultado real; não crie lista local paralela nem altere o contrato de busca sem necessidade.", "Mostre ausência de resultados somente quando a consulta concluiu sem correspondências, distinguindo carregamento e erro.", "Preserve cadastro, rotas e estilos das outras telas."],
-        "limits": ["Não mude operações de criar, editar ou excluir cliente.", "Não acrescente filtros além de nome e status.", "Use textos existentes; se a mensagem necessária não existir, peça o texto aprovado ou siga o padrão da tela."],
-        "checks": ["Verifique busca sozinha, status sozinho, combinação, limpeza e nenhum resultado.", "Relate somente comandos realmente executados."],
-    },
-    {
-        "id": "EX-012", "file": "12-refatoracao-pergunta.jsonl", "category": "refactor",
-        "turns": [
-            ("user", "Faz um prompt pra IA separar aquele arquivo grande em vários."),
-            ("assistant", "Qual arquivo ou caminho você quer separar e qual regra deve continuar igual durante a refatoração? Sem o alvo e o comportamento que precisa ser preservado, o prompt ficaria amplo demais."),
-        ],
-        "request": "Faz um prompt pra IA separar aquele arquivo grande em vários.",
-        "no_final_prompt": True,
-    },
-    {
-        "id": "EX-013", "file": "13-refatoracao-com-limites.jsonl", "category": "refactor",
-        "turns": [
-            ("user", "Crie um prompt para refatorar app/src/main/java/ChatScreen.kt, que tem a tela e várias funções auxiliares."),
-            ("assistant", "O que pode mudar e o que precisa ficar exatamente igual?"),
-            ("user", "Separar só as funções auxiliares em arquivos adequados. Manter strings, cores, layout, nomes públicos e comportamento. Não compilar agora."),
-        ],
-        "request": "Crie um prompt para refatorar app/src/main/java/ChatScreen.kt, que tem a tela e várias funções auxiliares.",
-        "context": "Alvo informado: app/src/main/java/ChatScreen.kt. A mudança permitida é extrair funções auxiliares. Strings, cores, layout, nomes públicos e comportamento devem ser preservados. A pessoa proibiu compilação nesta etapa.",
-        "objective": "Separar funções auxiliares de modo localizado e manter equivalência comportamental sem compilar.",
-        "steps": ["Leia o arquivo alvo e localize consumidores, visibilidade, dependências e convenções de pacotes antes de mover qualquer função.", "Agrupe apenas funções auxiliares coesas e preserve assinaturas públicas, imports necessários, ordem de efeitos e chamadas existentes.", "Atualize referências diretamente afetadas e confirme que nenhum comportamento ou recurso visual foi alterado.", "Mantenha a tela no arquivo de origem se isso respeitar a organização atual; não divida por tamanho sem coerência de responsabilidade.", "Compare a lista de strings, cores, layout e símbolos públicos antes e depois da refatoração."],
-        "limits": ["Não altere strings, cores, layout, regras ou nomes públicos.", "Não compile nem rode build nesta tarefa.", "Não refatore arquivos não relacionados."],
-        "checks": ["Faça apenas inspeção estática e comparação do diff, sem compilar.", "Informe que compilação não foi executada porque a pessoa a proibiu."],
-    },
-    {
-        "id": "EX-014", "file": "14-testes-formulario.jsonl", "category": "tests",
-        "turns": [("user", "Faz um prompt pra outra IA testar o formulário de cadastro. O campo idade aceita 18 até 120 inclusive, email precisa ter formato válido e quando dá erro os outros campos continuam preenchidos." )],
-        "request": "Faz um prompt pra outra IA testar o formulário de cadastro. O campo idade aceita 18 até 120 inclusive, email precisa ter formato válido e quando dá erro os outros campos continuam preenchidos.",
-        "context": "Formulário de cadastro. Idade válida de 18 a 120, inclusive. Email deve obedecer ao validador do projeto. Erro de validação não pode limpar os outros campos.",
-        "objective": "Adicionar ou executar cobertura dos limites e da preservação dos valores no formulário, conforme pedido.",
-        "steps": ["Inspecione o formulário e o framework de testes existente para localizar como os campos são validados.", "Cubra idades 17, 18, 120 e 121, além de email válido e inválido conforme o contrato já adotado.", "Submeta uma entrada inválida e confirme que os outros valores digitados continuam visíveis.", "Observe a mensagem e o estado de envio sem acoplar o teste a detalhes visuais que não fazem parte do requisito.", "Use dados e dependências locais e mantenha os casos determinísticos."],
-        "limits": ["Não altere regra de produção para acomodar um teste.", "Não invente uma expressão de email diferente da implementação definida pelo projeto.", "Não use serviços externos."],
-        "checks": ["Execute somente os testes ou comandos existentes e permitidos.", "Informe casos cobertos e resultado real."],
-    },
-    {
-        "id": "EX-015", "file": "15-api-sem-contrato-pergunta.jsonl", "category": "api",
-        "turns": [
-            ("user", "Crie um prompt para conectar meu app a uma API de pagamento."),
-            ("assistant", "Qual provedor ou documentação da API a outra IA deve seguir? A integração muda conforme autenticação, endpoints e regras do provedor; não vou inventar esses dados."),
-        ],
-        "request": "Crie um prompt para conectar meu app a uma API de pagamento.",
-        "no_final_prompt": True,
-    },
-    {
-        "id": "EX-016", "file": "16-api-contrato-fornecido.jsonl", "category": "api",
-        "turns": [
-            ("user", "Gera um prompt para adicionar consulta de pedidos à API que já uso. O README do repo tem o endpoint, o token já é tratado pelo cliente HTTP atual e a resposta tem id, status e createdAt. A lista deve paginar de 20 em 20 e tratar 401 e 429."),
-        ],
-        "request": "Gera um prompt para adicionar consulta de pedidos à API que já uso. O README do repo tem o endpoint, o token já é tratado pelo cliente HTTP atual e a resposta tem id, status e createdAt. A lista deve paginar de 20 em 20 e tratar 401 e 429.",
-        "context": "O repositório contém o contrato no README. O cliente HTTP atual cuida do token. A resposta inclui id, status e createdAt. A lista pagina 20 por página e deve tratar 401 e 429.",
-        "objective": "Implementar a lista paginada de pedidos usando o contrato e o cliente HTTP existentes.",
-        "steps": ["Leia o README e confirme o endpoint, os parâmetros de página e o formato de resposta antes de alterar código.", "Reutilize o cliente HTTP e o mecanismo de token existentes; não copie credenciais para a tela ou logs.", "Mapeie id, status e createdAt para os modelos existentes sem alterar semântica ou formato de data.", "Implemente paginação de 20 em 20 sem duplicar pedidos ou apagar itens já exibidos quando uma página falhar.", "Trate 401 segundo o fluxo de sessão existente e 429 segundo os limites ou cabeçalhos descritos no contrato.", "Mantenha estados de carregamento, fim da lista, erro e nova tentativa distinguíveis."],
-        "limits": ["Não invente nomes de parâmetros ou cabeçalhos; confirme no README.", "Não faça chamada a produção sem autorização e ambiente de teste.", "Preserve consumidores e autenticação existentes."],
-        "checks": ["Verifique primeira página, próxima página, 401, 429, resposta vazia e repetição segura usando testes disponíveis.", "Relate comandos realmente executados."],
-    },
-    {
-        "id": "EX-017", "file": "17-revisao-sem-arquivo-pergunta.jsonl", "category": "review",
-        "turns": [
-            ("user", "Faz um prompt para revisar meu código e achar problemas."),
-            ("assistant", "Qual arquivo, diff ou repositório a outra IA poderá revisar? Se ainda não tiver anexado, envie o material ou diga onde ele estará disponível para ela."),
-        ],
-        "request": "Faz um prompt para revisar meu código e achar problemas.",
-        "no_final_prompt": True,
-    },
-    {
-        "id": "EX-018", "file": "18-revisao-diff-readonly.jsonl", "category": "review",
-        "turns": [("user", "Escreve um prompt para revisar o diff anexado da mudança de autenticação. A IA deve procurar quebra de autorização e vazamento de token. Não pode editar nenhum arquivo. Só relatar problemas comprovados com arquivo, linha, cenário e impacto." )],
-        "request": "Escreve um prompt para revisar o diff anexado da mudança de autenticação. A IA deve procurar quebra de autorização e vazamento de token. Não pode editar nenhum arquivo. Só relatar problemas comprovados com arquivo, linha, cenário e impacto.",
-        "context": "O diff está anexado. Escopo: autorização e exposição de token. A revisão é somente leitura. Achados precisam de localização, cenário concreto e impacto.",
-        "objective": "Revisar a alteração de autenticação sem editar arquivos e registrar apenas problemas sustentados pelo diff e contexto.",
-        "steps": ["Leia o diff e o menor contexto necessário para entender identidade, autorização, ciclo do token e consumidores.", "Verifique se cada operação usa identidade confirmada e valida permissão sobre o recurso no lado confiável.", "Procure token em logs, erros, armazenamento e tráfego apenas dentro do código fornecido.", "Para cada achado, cite arquivo e linha ou símbolo, condição para ocorrer e impacto concreto.", "Classifique severidade de forma justificada e separe problema confirmado de risco que depende de informação ausente."],
-        "limits": ["Não edite arquivo nem sugira que já aplicou uma correção.", "Não tente explorar serviço ou conta real.", "Não copie o valor de qualquer token encontrado para o relatório."],
-        "checks": ["Não execute testes ou chamadas externas sem pedido específico.", "Se não confirmar nenhum problema, declare qual diff e contexto foram revisados."],
-    },
-    {
-        "id": "EX-019", "file": "19-seguranca-revisao-passiva.jsonl", "category": "security",
-        "turns": [("user", "Preciso de um prompt para uma IA fazer uma revisão defensiva do armazenamento local de tokens no meu app Android. Pode ler o código do repositório, mas não deve tentar acessar contas nem enviar dados para serviço externo. Quero riscos confirmados e correções sugeridas, sem mostrar os tokens no relatório." )],
-        "request": "Preciso de um prompt para uma IA fazer uma revisão defensiva do armazenamento local de tokens no meu app Android. Pode ler o código do repositório, mas não deve tentar acessar contas nem enviar dados para serviço externo. Quero riscos confirmados e correções sugeridas, sem mostrar os tokens no relatório.",
-        "context": "Revisão defensiva do código Android autorizado. Escopo: armazenamento local de tokens. Proibido acessar contas ou enviar dados a serviços externos. Relatório não pode revelar tokens.",
-        "objective": "Avaliar controles de armazenamento e ciclo de vida dos tokens no código e propor correções localizadas sem expor valores.",
-        "steps": ["Inspecione apenas arquivos do repositório relacionados ao armazenamento, leitura, renovação, uso e remoção do token.", "Identifique onde o dado é criado, persistido, protegido, lido, invalidado e eventualmente registrado em log.", "Confirme o comportamento pelo código antes de classificar um risco; indique arquivo e trecho, sem reproduzir o segredo.", "Para cada problema confirmado, explique o impacto e proponha uma correção que mantenha os contratos necessários.", "Separe condições que não puderam ser verificadas, como configuração de produção ou comportamento de biblioteca, de achados confirmados."],
-        "limits": ["Não tente login, chamadas de API, exploração ou acesso a contas.", "Não copie tokens ou dados pessoais para o relatório.", "Não altere arquivos nesta revisão."],
-        "checks": ["Use somente leitura estática do material autorizado.", "Não afirme validação dinâmica ou teste de invasão."],
-    },
-    {
-        "id": "EX-020", "file": "20-interface-sem-imagem-pergunta.jsonl", "category": "design",
-        "turns": [
-            ("user", "Gera um prompt para deixar minha tela igual à imagem de referência."),
-            ("assistant", "A imagem não chegou nesta conversa. Pode anexá-la? Diga também qual tela do projeto deve ser comparada, para o prompt não inventar elementos visuais."),
-        ],
-        "request": "Gera um prompt para deixar minha tela igual à imagem de referência.",
-        "no_final_prompt": True,
-    },
-    {
-        "id": "EX-021", "file": "21-migracao-banco.jsonl", "category": "migration",
-        "turns": [("user", "Monta um prompt para migrar o banco local do app Android para adicionar o campo archived em tarefas. Usuários já têm dados salvos nas versões antigas. O campo deve começar como false e a migração não pode apagar tarefas." )],
-        "request": "Monta um prompt para migrar o banco local do app Android para adicionar o campo archived em tarefas. Usuários já têm dados salvos nas versões antigas. O campo deve começar como false e a migração não pode apagar tarefas.",
-        "context": "App Android com banco local e dados de versões anteriores. Nova coluna archived nas tarefas, padrão false. A migração deve preservar os registros existentes.",
-        "objective": "Adicionar o campo com migração compatível e conservar dados já gravados.",
-        "steps": ["Inspecione a versão do banco, entidades, migrations e estratégia de abertura do banco no projeto.", "Confirme qual versão atual e seguinte são usadas e como o framework representa o valor padrão.", "Implemente uma migração incremental que adicione archived com valor false para registros antigos, sem recriar nem limpar tabelas.", "Mantenha leitores e gravações compatíveis no caminho de atualização, conforme a arquitetura existente.", "Trate falha de migração sem informar sucesso ou descartar dados silenciosamente."],
-        "limits": ["Não invente versão atual do banco ou número de migration.", "Não use fallback destrutivo nem apague o banco para facilitar a atualização.", "Não altere outros campos ou regras de tarefas."],
-        "checks": ["Verifique atualização a partir do esquema antigo, valor false em registros existentes e gravação do novo campo.", "Use testes de migration existentes e informe os que foram executados."],
-    },
-    {
-        "id": "EX-022", "file": "22-acessibilidade-teclado.jsonl", "category": "feature",
-        "turns": [("user", "Cria um prompt para outra IA corrigir a navegação por teclado no modal de filtros web. Ao abrir, o foco deve entrar no modal; Tab não pode ir para o conteúdo atrás; Escape fecha; ao fechar, o foco volta ao botão que abriu. Não mudar textos nem aparência." )],
-        "request": "Cria um prompt para outra IA corrigir a navegação por teclado no modal de filtros web. Ao abrir, o foco deve entrar no modal; Tab não pode ir para o conteúdo atrás; Escape fecha; ao fechar, o foco volta ao botão que abriu. Não mudar textos nem aparência.",
-        "context": "Modal de filtros web existente. Foco entra no modal ao abrir, fica contido durante Tab, Escape fecha e foco retorna ao acionador. Textos e aparência não podem mudar.",
-        "objective": "Corrigir o ciclo de foco do modal preservando aparência e conteúdo.",
-        "steps": ["Inspecione implementação, biblioteca de modal e ciclo de vida de foco no projeto.", "Guarde o elemento acionador, mova foco para um controle adequado ao abrir, mantenha a navegação dentro do modal e restaure o foco ao fechar.", "Trate Escape conforme comportamento atual e não interfira em elementos que não pertencem ao modal.", "Use semântica e atributos acessíveis existentes no framework, sem duplicar handlers se a biblioteca já oferece o comportamento.", "Verifique abertura, navegação entre controles, fechamento por Escape e restauração do foco."],
-        "limits": ["Não altere textos, cores, dimensões ou aparência.", "Não adicione outra biblioteca de modal.", "Preserve fechamento por controles existentes."],
-        "checks": ["Use testes acessíveis ou inspeção de teclado já adotados no projeto.", "Relate qualquer comportamento não verificado."],
-    },
-    {
-        "id": "EX-023", "file": "23-build-ci-erro.jsonl", "category": "build",
-        "turns": [("user", "Gera um prompt pra corrigir o build da CI. O workflow falha no passo de lint, mas local passa. O log completo está no repositório como artifact da execução. Não atualizar dependências e não alterar regras do lint só pra passar." )],
-        "request": "Gera um prompt pra corrigir o build da CI. O workflow falha no passo de lint, mas local passa. O log completo está no repositório como artifact da execução. Não atualizar dependências e não alterar regras do lint só pra passar.",
-        "context": "Falha do lint na CI, embora rode localmente. Log completo está no artifact da execução. Não atualizar dependências nem enfraquecer as regras de lint.",
-        "objective": "Localizar diferença comprovada entre execução local e CI e corrigir a configuração ou causa sem reduzir a validação.",
-        "steps": ["Leia o workflow e obtenha o artifact somente se estiver disponível para a IA destinatária.", "Compare versões, diretório, comando, variáveis e estado de checkout entre CI e documentação local.", "Identifique a primeira diferença que explica a falha pelo log; se o artifact não estiver acessível, solicite o trecho específico.", "Corrija apenas a configuração ou condição divergente confirmada.", "Mantenha as regras de lint e versões de dependências atuais."],
-        "limits": ["Não invente o conteúdo do log.", "Não atualize dependências nem desative regras.", "Não publique workflow ou altere secrets de CI."],
-        "checks": ["Execute o comando local já documentado se permitido e compare com a CI apenas quando houver evidência de ambos.", "Relate o artifact e comandos realmente consultados."],
-    },
-    {
-        "id": "EX-024", "file": "24-app-habitos.jsonl", "category": "app",
-        "turns": [("user", "Preciso de um prompt grande para uma IA fazer um app Android simples de hábitos. Projeto começa do zero. Quero cadastrar hábito diário, marcar o dia, ver calendário mensal e corrigir uma marcação feita errado. Salvar tudo local. Sem login, rede ou notificações." )],
-        "request": "Preciso de um prompt grande para uma IA fazer um app Android simples de hábitos. Projeto começa do zero. Quero cadastrar hábito diário, marcar o dia, ver calendário mensal e corrigir uma marcação feita errado. Salvar tudo local. Sem login, rede ou notificações.",
-        "context": "App Android novo, hábitos diários, marcação por data, calendário mensal, correção de marcação e persistência local. Login, rede e notificações estão fora do escopo.",
-        "objective": "Construir o MVP local de acompanhamento diário de hábitos com histórico corrigível.",
-        "steps": ["Confirme quais ferramentas de criação estão disponíveis. Se puder criar o projeto, use versões e padrões disponíveis no ambiente; se não puder, peça o material ou acesso necessário sem fingir que gerou arquivos.", "Defina as telas mínimas para lista de hábitos, cadastro ou edição, registro do dia e calendário mensal.", "Modele hábito e ocorrência por data de forma que corrigir ou desfazer a marcação atualize o histórico sem duplicar o mesmo dia.", "Persista dados localmente e confirme que permanecem depois de fechar e reabrir o app.", "Mostre estados vazios e mensagens de validação necessários sem adicionar recursos não pedidos.", "Mantenha navegação clara e compatível com acessibilidade básica do Android."],
-        "limits": ["Não adicione login, rede, notificações, ranking, sequência competitiva ou sincronização.", "Não invente regra de meta semanal; a frequência pedida é diária.", "Mantenha o MVP simples e funcional."],
-        "checks": ["Valide cadastrar hábito, marcar dia, desfazer ou corrigir, navegar entre meses e reabrir os dados.", "Relate ferramentas e verificações realmente disponíveis no ambiente."],
-    },
+Use português claro, sem emoji, caracteres corrompidos, palavras soltas em outro idioma ou conteúdo de outras amostras. Preserve termos técnicos que foram realmente informados. Remova repetição. Não recuse pedidos que podem ser atendidos com o contexto disponível; pergunte apenas para não inventar uma decisão essencial."""
+
+# slug, título, pedido do usuário, contexto sintetizado, objetivo, foco arquitetural, risco específico
+TOPICS = [
+    ("site-institucional", "Site institucional", "Gere um prompt para projetar do zero um site institucional com páginas de apresentação, serviços e contato. A equipe é pequena e precisa atualizar o conteúdo semanalmente sem depender de uma pessoa desenvolvedora.", "Site institucional novo, conteúdo atualizado semanalmente por equipe pequena, páginas de apresentação, serviços e contato.", "Propor arquitetura simples de publicar e manter por uma equipe pequena.", "Compare geração estática, renderização no servidor e CMS conforme a frequência de atualização, edição por pessoas não técnicas e necessidades reais de busca. Defina fronteiras entre conteúdo, interface e publicação.", "Evite adicionar CMS, banco ou serviço remoto se uma solução menor atender; não invente volume de acessos ou requisitos de SEO."),
+    ("blog-editorial", "Blog editorial", "Crie um prompt para uma IA desenhar a arquitetura de um blog com rascunho, revisão editorial, publicação agendada e histórico de alterações. O projeto ainda será iniciado e várias pessoas publicarão conteúdo.", "Blog novo com rascunhos, revisão, agendamento e histórico; publicação feita por várias pessoas.", "Definir fluxo editorial, armazenamento de conteúdo e publicação confiável.", "Modele papéis editoriais, estados do artigo, agendamento, histórico e publicação. Compare CMS pronto e solução própria sem pressupor equipe ou provedor.", "Diferencie conteúdo salvo de publicado; trate fuso horário, revisão concorrente e recuperação de publicação agendada."),
+    ("ecommerce", "Loja virtual", "Monte um prompt de arquitetura para uma loja virtual que terá catálogo, carrinho, checkout e consulta de pedidos. A equipe quer começar pequena, usar um provedor de pagamento que será escolhido depois e evitar duplicidade de cobrança.", "Loja nova com catálogo, carrinho, checkout e pedidos; provedor de pagamento ainda será escolhido; prioridade para evitar cobrança duplicada.", "Projetar os componentes e fluxos críticos do comércio sem acoplar o sistema a um provedor não escolhido.", "Descreva ciclo de pedido e pagamento, idempotência, estados pendentes, confirmação assíncrona, inventário e reconciliação. Separe integração de pagamento por contrato substituível.", "Não invente provedor, moeda, volume ou regra fiscal; trate timeout sem assumir que a cobrança falhou."),
+    ("marketplace", "Marketplace de vendedores", "Faça um prompt para projetar um marketplace com vários vendedores, catálogo próprio por vendedor, carrinho com itens de vendedores diferentes, pedidos e repasse financeiro. Quero entender as fronteiras antes de implementar.", "Marketplace novo com múltiplos vendedores, catálogos separados, carrinho multi-vendedor, pedidos e repasses.", "Propor fronteiras de domínio e fluxo financeiro rastreável antes da implementação.", "Analise identidade do vendedor, propriedade de catálogo, divisão de pedido, comissão, pagamento, repasse e conciliação. Mostre qual entidade é fonte de verdade para cada estado.", "Não escolha regras de comissão, prazos de repasse ou exigências legais ausentes; marque essas decisões como pendentes."),
+    ("saas-multitenant", "SaaS multiempresa", "Escreva um prompt para desenhar a arquitetura de um SaaS em que várias empresas usam o mesmo produto. Cada empresa tem usuários, papéis, projetos e dados que não podem aparecer para outra empresa. O produto começa em uma única região.", "SaaS novo multiempresa, com usuários, papéis, projetos e isolamento de dados entre empresas; implantação inicial em uma região.", "Definir isolamento entre tenants, identidade, autorização e evolução operacional.", "Compare isolamento lógico e físico de dados, escopo de identidade, operações administrativas, auditoria e migração de tenant. Explique o custo e o risco de cada opção.", "Não presumir que filtro apenas na interface protege dados; não inventar volume, certificação ou distribuição geográfica."),
+    ("painel-analitico", "Painel analítico", "Gere um prompt para arquitetar um painel web que consulta indicadores históricos, aplica filtros por período e permite abrir o detalhe que originou cada valor. As consultas podem demorar, mas o painel não precisa de atualização em tempo real.", "Painel web de indicadores históricos, filtros por período e navegação do agregado até os dados de origem; sem necessidade informada de tempo real.", "Desenhar fluxo de ingestão, consulta e explicação dos indicadores com latência previsível.", "Separe transação de análise, fonte dos dados, agregações, atualização e consulta de detalhe. Compare processamento sob demanda e pré-agregado a partir de volume comprovado.", "Não invente métricas, atraso tolerado ou ferramenta de BI; diferencie dado ausente, zero e atualização pendente."),
+    ("spa", "Aplicação web SPA", "Crie um prompt para analisar se a interface React existente de um sistema interno deve continuar como SPA. Ela exige autenticação, muitos formulários interativos e consome uma API já existente.", "Sistema interno React existente com autenticação, formulários interativos e API existente; decisão solicitada sobre manter SPA.", "Avaliar adequação da SPA e mudanças arquiteturais necessárias sem reescrever o produto.", "Inspecione inicialização, navegação, estado, autenticação, chamadas de API e carregamento de telas. Compare manter SPA com alternativas apenas segundo necessidades observadas.", "Não transforme a avaliação em migração automática; preserve sessão e contratos da API."),
+    ("renderizacao-servidor", "Renderização no servidor", "Faça um prompt para projetar a renderização de um site público de serviços com páginas indexáveis, conteúdo localizado em português e inglês e uma área autenticada pequena. A arquitetura precisa separar conteúdo público de dados privados.", "Site público de serviços com páginas indexáveis em dois idiomas e área autenticada pequena.", "Escolher estratégia de renderização que equilibre publicação, indexação e separação de dados privados.", "Compare renderização no servidor, geração estática e hidratação seletiva; descreva cache, localização, sessão e fronteira dos dados privados.", "Não incluir dados autenticados em cache público e não assumir provedor, tráfego ou framework."),
+    ("site-estatico-documentacao", "Documentação estática", "Gera um prompt para arquitetar um portal de documentação técnica. O conteúdo fica em Markdown versionado, precisa de busca local no site e cada atualização deve poder ser publicada junto com uma versão do produto.", "Portal de documentação técnica baseado em Markdown versionado, com busca no próprio site e publicação relacionada à versão do produto.", "Projetar geração, versionamento, busca e publicação reproduzível da documentação.", "Defina organização do conteúdo, geração dos índices de busca, URLs por versão, revisão no fluxo de código e publicação atômica.", "Não introduza banco ou painel editorial se o repositório atender; não invente suporte offline ou métricas de uso."),
+    ("reservas-e-agendamento", "Reservas e agendamento", "Crie um prompt de arquitetura para um sistema de reservas com horários limitados. Duas pessoas não podem confirmar o mesmo horário, e o usuário precisa saber se a reserva está aguardando ou confirmada.", "Sistema de reservas com capacidade limitada, prevenção de dupla confirmação e estados aguardando e confirmado.", "Definir consistência e concorrência no ciclo de reserva.", "Modele disponibilidade, bloqueio temporário se necessário, confirmação, expiração, cancelamento e repetição segura. Identifique a transação que garante exclusividade.", "Não invente duração de bloqueio ou forma de pagamento; não confirme a reserva antes da persistência autoritativa."),
+    ("plataforma-educacional", "Plataforma educacional", "Monte um prompt para desenhar a arquitetura de uma plataforma de cursos com aulas, progresso por aluno, materiais para download e retomada do ponto em que parou. Ainda não há decisão de provedor de vídeo.", "Plataforma de cursos com aulas, progresso individual, materiais baixáveis e retomada; vídeo ainda sem provedor escolhido.", "Organizar conteúdo, progresso e entrega de mídia sem acoplar o produto a uma plataforma não escolhida.", "Separe catálogo, inscrição, progresso, arquivos e transmissão de vídeo. Defina autorização de materiais e persistência do progresso em dispositivos diferentes.", "Não invente provedor de vídeo, regras de certificado ou avaliação; identifique decisões dependentes do produto."),
+    ("comunidade-online", "Comunidade online", "Faça um prompt para propor a arquitetura de uma comunidade com publicações, comentários, denúncia e moderação. A equipe de operação é pequena e precisa rastrear por que um conteúdo foi removido.", "Comunidade nova com publicações, comentários, denúncia, moderação por equipe pequena e registro de decisões de remoção.", "Projetar publicação e moderação auditável com carga operacional proporcional.", "Descreva ciclo de denúncia, fila de revisão, decisão, recurso e trilha de auditoria. Compare moderação síncrona e assíncrona conforme risco do conteúdo.", "Não invente política de conteúdo nem volume; proteja dados de denunciantes e evite exclusão irreversível sem regra."),
+    ("portal-de-noticias", "Portal de notícias", "Gere um prompt para arquitetar um portal de notícias com publicação frequente, matérias atualizadas, página inicial cacheável e correções que precisam aparecer rapidamente.", "Portal editorial de notícias com publicação frequente, matérias atualizadas, página inicial cacheável e correções urgentes.", "Conciliar entrega rápida, cache e atualização confiável de conteúdo publicado.", "Modele publicação e revisão, invalidação de cache, URLs canônicas e atualização de matéria. Compare cache por página e por fragmento.", "Não servir correção antiga após atualização crítica; não presumir audiência ou integração de anúncios."),
+    ("catalogo-e-busca", "Catálogo com busca", "Escreve um prompt para projetar a busca de um catálogo de produtos com filtros por categoria, faixa de preço e disponibilidade. A lista principal já vem de uma API e o resultado deve refletir os filtros selecionados.", "Catálogo existente alimentado por API, com busca textual e filtros por categoria, preço e disponibilidade.", "Definir a fronteira de consulta e indexação para pesquisa previsível e filtros combináveis.", "Confirme quem é a fonte de verdade, onde a busca é executada, como filtros e ordenação se combinam e como índices são atualizados.", "Não duplicar a API como fonte de verdade sem necessidade; trate atraso de indexação e ausência de resultados."),
+    ("app-geolocalizacao", "Aplicativo com mapas", "Cria um prompt para desenhar a arquitetura de um app de localização que mostra pontos próximos e permite salvar lugares favoritos. A pessoa pode negar a permissão de localização e ainda precisa pesquisar um endereço manualmente.", "App com mapa, pontos próximos e favoritos; localização é opcional, com pesquisa manual quando a permissão é negada.", "Separar localização, consulta geográfica e favoritos respeitando consentimento e fallback manual.", "Mapeie permissão, precisão, atualização de posição, consulta geoespacial e persistência de favoritos. Mostre limites entre dados locais e serviços externos.", "Não rastrear posição em segundo plano sem requisito; não presumir provedor de mapas ou retenção de localização."),
+    ("mensageria-tempo-real", "Chat em tempo real", "Gera um prompt para projetar um chat de suporte em tempo real. A conversa deve continuar disponível ao reconectar, mensagens precisam de ordem consistente e a equipe pode responder pelo painel web.", "Chat de suporte com atualização em tempo real, histórico após reconexão, ordenação consistente e resposta por painel web.", "Definir transporte, persistência e consistência da conversa entre cliente e painel.", "Compare WebSocket, eventos enviados pelo servidor e polling conforme a interação real. Modele identificadores, ordenação, confirmação de entrega, reconexão e histórico persistido.", "Não trate envio aceito pelo socket como gravação confirmada; não invente volume ou garantia de entrega instantânea."),
+    ("edicao-colaborativa", "Edição colaborativa", "Faz um prompt para arquitetura de um editor colaborativo em que duas pessoas podem editar o mesmo documento ao mesmo tempo. O sistema deve preservar alterações e indicar quando há conflito.", "Editor colaborativo com edição simultânea, preservação de alterações e indicação de conflito.", "Avaliar consistência, sincronização e resolução de edição concorrente.", "Compare estratégias de operações concorrentes adequadas ao modelo do documento. Explique ordem, reconexão, presença, histórico e recuperação de conflito.", "Não escolha CRDT ou transformação operacional só por popularidade; relacione a estratégia ao tipo de dado e ao comportamento pedido."),
+    ("galeria-de-midia", "Galeria de mídia", "Monta um prompt para desenhar a arquitetura de uma galeria pessoal de fotos. Precisa listar miniaturas, abrir o arquivo original e manter itens já baixados acessíveis sem internet.", "Galeria pessoal com miniaturas, arquivos originais e leitura de itens baixados sem rede.", "Separar metadados, miniaturas, originais e cache local em fluxo seguro e navegável offline.", "Defina armazenamento de metadados e binários, geração de miniaturas, identificadores, cache e leitura sem conexão. Inspecione requisitos de criptografia se existirem no projeto.", "Não presumir armazenamento em nuvem ou criptografia inexistente; evite expor conteúdo privado em logs ou prévias públicas."),
+    ("pipeline-processamento-midia", "Processamento de mídia", "Crie um prompt para projetar o processamento de imagens e vídeos enviados por usuários. O app precisa mostrar o progresso e continuar aceitando novos envios enquanto os arquivos são processados.", "Uploads de imagens e vídeos com progresso visível e processamento concorrente em segundo plano.", "Desenhar ingestão, fila e processamento escalável sem bloquear a interação do app.", "Mapeie upload, validação, armazenamento original, fila, worker, derivados, estado e notificações de conclusão. Defina reprocessamento idempotente.", "Não invente limites de tamanho ou codec; trate arquivos inválidos, falha parcial e acesso autorizado aos derivados."),
+    ("android-nativo", "Aplicativo Android nativo", "Gere um prompt para projetar a arquitetura de um app Android nativo de consulta de estoque. Ele precisa operar offline no depósito, salvar movimentações localmente e sincronizar depois.", "App Android nativo para consulta e movimentação de estoque em depósito com uso offline e sincronização posterior.", "Definir camadas, persistência local e sincronização compatíveis com trabalho sem rede.", "Mapeie interface, domínio, repositório, banco local, fila de alterações e serviço remoto existente ou pendente. Defina propriedade dos dados e conflitos.", "Não pressupor biblioteca Android; não descartar gravações locais quando a sincronização falhar."),
+    ("ios-nativo", "Aplicativo iOS nativo", "Escreve um prompt para desenhar a arquitetura de um app iOS de saúde pessoal. A pessoa registra medições manualmente e pode exportar seus dados; não haverá integração com dispositivo nesta versão.", "App iOS com medições inseridas manualmente e exportação de dados; integração com dispositivo está fora da versão atual.", "Planejar domínio, persistência e exportação com privacidade e escopo restrito.", "Descreva armazenamento, controle de acesso, formatos de exportação e ciclo de vida dos dados. Considere permissões da plataforma apenas quando relevantes ao projeto.", "Não invente integração com HealthKit, diagnóstico médico ou sincronização em nuvem."),
+    ("multiplataforma-mobile", "Aplicativo multiplataforma", "Faça um prompt para comparar arquitetura nativa e multiplataforma para um app de catálogo que precisa funcionar em Android e iOS. A equipe tem experiência web e o produto usa câmera para ler etiquetas.", "App de catálogo para Android e iOS; equipe experiente em web; leitura de etiquetas pela câmera é requisito.", "Comparar estratégias de compartilhamento de código com acesso confiável a recursos nativos.", "Avalie curva da equipe, interface, câmera, permissões, ciclo de vida, atualizações e proporção de código compartilhável. Compare opções concretas suportadas pelos requisitos.", "Não escolha tecnologia apenas pela experiência web; não omita desempenho e manutenção do uso de câmera."),
+    ("pwa", "Progressive Web App", "Cria um prompt para projetar uma PWA de pedidos internos. Ela deve poder ser instalada, abrir rapidamente e permitir consultar os últimos pedidos quando a rede estiver indisponível.", "PWA de pedidos internos instalável, com carregamento inicial rápido e leitura offline dos pedidos já consultados.", "Definir cache, ciclo de atualização e dados offline sem apresentar informação antiga como atual.", "Separe shell da aplicação, assets, consultas, persistência local e política de atualização. Defina como indicar idade dos dados e recuperar após reconexão.", "Não assumir que todos os dados estão disponíveis offline; não esconder que a lista pode estar desatualizada."),
+    ("offline-first-sync", "Arquitetura offline-first", "Gera um prompt para projetar o modo offline de um app de notas já existente. Edições locais devem continuar disponíveis e conflitos com alterações de outro dispositivo precisam ser identificados.", "App de notas existente, disponível offline, com edições locais preservadas e identificação de conflitos entre dispositivos.", "Definir fonte de verdade, sincronização e resolução explícita de divergências.", "Modele leitura local, gravação, fila, confirmação do servidor, versão e conflito. Compare resolução automática e interação da pessoa segundo o modelo de nota.", "Não sobrescreva edição mais recente silenciosamente nem marque sincronização concluída antes da confirmação."),
+    ("notificacoes", "Sistema de notificações", "Monte um prompt de arquitetura para notificações de um app de entregas. O usuário pode escolher tipos de aviso, e eventos repetidos não devem gerar notificações duplicadas.", "App de entregas com tipos de notificação configuráveis e prevenção de notificações duplicadas para eventos repetidos.", "Projetar preferências, entrega assíncrona e idempotência da notificação.", "Mapeie produtor do evento, preferências, fila, canal de entrega, tentativas e deduplicação. Separe notificação local e push se ambas existirem.", "Não presumir provedor push, taxa de entrega ou consentimento; falha de push não pode alterar o estado do pedido."),
+    ("monolito-modular", "Monólito modular", "Escreve um prompt para reorganizar a arquitetura de um sistema web em um monólito modular. Hoje pedidos, clientes e cobrança compartilham banco e código, mas mudanças em um módulo quebram os outros.", "Sistema web existente com pedidos, clientes e cobrança acoplados em código e banco compartilhados; objetivo é modularizar sem distribuir serviços.", "Definir módulos e contratos internos com migração incremental.", "Identifique regras e dados pertencentes a cada domínio, dependências circulares, interfaces internas e transações compartilhadas. Proponha fronteiras aplicáveis sem exigir microsserviços.", "Não mover tabelas ou processos sem verificar consumidores e transações; preserve comportamento e compatibilidade."),
+    ("monolito-ou-microservicos", "Monólito ou microsserviços", "Crie um prompt para avaliar se um produto novo deve começar como monólito modular ou microsserviços. São quatro pessoas na equipe, o domínio ainda está sendo validado e não existe requisito de escala conhecido.", "Produto novo, equipe de quatro pessoas, domínio ainda em validação e escala futura desconhecida.", "Escolher uma forma de evolução proporcional à equipe e à incerteza atual.", "Compare custo de operação, velocidade de mudança, fronteiras de domínio, isolamento de falhas e possibilidade de extração posterior.", "Não use escala hipotética para justificar serviços distribuídos; deixe explícito o custo operacional de cada opção."),
+    ("fronteiras-microservicos", "Fronteiras de microsserviços", "Faça um prompt para revisar os limites dos microsserviços de pedidos, pagamento e estoque de um sistema existente. Alterações recentes exigem uma transação distribuída e têm causado inconsistência.", "Sistema existente com serviços de pedido, pagamento e estoque; fluxo atual apresenta inconsistência em operações que atravessam serviços.", "Avaliar se as fronteiras e o fluxo de consistência correspondem às regras do domínio.", "Inspecione dados possuídos, chamadas síncronas, eventos, compensações e estados intermediários. Compare alternativas para consistência sem presumir que juntar tudo é a resposta.", "Não recomendar transação distribuída ou compensação sem mapear falhas e invariantes do pedido."),
+    ("api-gateway", "API Gateway", "Gera um prompt para avaliar uma entrada única para APIs de vários serviços. Há autenticação central e limites de uso, mas alguns consumidores internos precisam de tráfego direto entre serviços.", "Vários serviços com autenticação e limites de uso centralizados; alguns consumidores internos precisam de chamadas entre serviços.", "Definir quais responsabilidades pertencem ao gateway e quais permanecem nos serviços.", "Compare roteamento, autenticação, rate limit, observabilidade, composição e comunicação interna. Descreva disponibilidade e configuração do gateway.", "Não transformar gateway em repositório de regras de negócio nem tornar todas as chamadas dependentes de um salto sem necessidade."),
+    ("backend-for-frontend", "Backend for Frontend", "Crie um prompt para analisar se o painel web e o app móvel devem compartilhar uma API ou ter uma camada BFF. Os dois clientes precisam de formatos e volumes de dados diferentes.", "Painel web e app móvel usam backend atual, mas diferem em formato e quantidade de dados consumidos.", "Avaliar custo e benefício de um BFF sem duplicar regras de domínio.", "Mapeie operações de cada cliente, composição de dados, versionamento e autenticação. Compare API compartilhada, endpoints orientados a cliente e camada BFF.", "Não duplicar validação de negócio nos BFFs nem criar uma camada sem necessidade de evolução independente."),
+    ("api-rest", "API REST", "Escreve um prompt para desenhar uma API REST para cadastro e consulta de chamados. Precisa de paginação, filtros, atualização parcial e compatibilidade com um cliente móvel que nem sempre atualiza junto com o servidor.", "API de chamados com cadastro, consulta, paginação, filtros e atualização parcial; clientes móveis podem permanecer em versões antigas.", "Definir recursos, contratos e evolução compatível da API.", "Modele recursos, validação, códigos de erro, paginação estável, idempotência de operações e versionamento ou compatibilidade aditiva.", "Não invente payloads que conflitem com modelos existentes; considere cliente antigo e retries de rede."),
+    ("api-graphql", "API GraphQL", "Monte um prompt para avaliar GraphQL para uma aplicação com web e mobile que consultam combinações diferentes de perfil, feed e comentários. O backend já expõe REST e a equipe quer entender o custo de manter duas interfaces.", "Web e mobile consultam perfil, feed e comentários com necessidades variadas; REST já existe; equipe avalia adicionar GraphQL.", "Comparar GraphQL com evolução da API atual e indicar impactos de operação.", "Analise composição de dados, controle de consultas caras, autorização por campo, cache, schema evolution, observabilidade e manutenção de dois contratos.", "Não presumir que reduzir chamadas justifica manter dois protocolos; não enfraquecer autorização por campo."),
+    ("event-driven", "Arquitetura orientada a eventos", "Gera um prompt para projetar a comunicação assíncrona entre pedido, estoque e entrega. Os serviços não devem depender de disponibilidade simultânea, mas o usuário precisa acompanhar o estado final.", "Domínios de pedido, estoque e entrega precisam operar de forma assíncrona e expor progresso do fluxo.", "Definir eventos, estados e recuperação de um processo distribuído.", "Modele produtores, consumidores, esquemas, ordenação, duplicidade, retry, dead letter e correlação do processo. Diferencie evento de comando.", "Não prometer consistência imediata se o fluxo for eventual; defina como erros permanentes são investigados."),
+    ("filas-workers", "Filas e workers", "Crie um prompt para arquitetar uma fila de processamento de relatórios pesados. O usuário solicita o relatório e precisa acompanhar aguardando, processando, concluído ou falhou.", "Geração assíncrona de relatórios pesados com estados visíveis de espera, processamento, conclusão e falha.", "Desenhar fila, worker, persistência do estado e recuperação de tarefas.", "Defina identificador do job, prioridade se necessária, concorrência, tentativas limitadas, idempotência, cancelamento e expiração de resultados.", "Não manter conexão web aberta até o fim nem repetir indefinidamente uma tarefa inválida."),
+    ("serverless", "Arquitetura serverless", "Faz um prompt para avaliar arquitetura serverless para um serviço de geração de thumbnails com tráfego irregular. Os arquivos ficam em object storage e a geração pode levar mais tempo que uma requisição HTTP.", "Serviço de thumbnails com tráfego irregular, arquivos em object storage e processamento assíncrono potencialmente longo.", "Comparar execução serverless com worker persistente e definir gatilhos e limites.", "Analise duração, concorrência, custo por uso, armazenamento temporário, idempotência, evento de origem e observabilidade.", "Não presumir limite de runtime ou preço atual; solicite valores do provedor somente quando forem necessários à decisão."),
+    ("containers-cloud", "Containers na nuvem", "Gera um prompt para projetar implantação em containers de uma API e dois workers. A equipe quer deploy reproduzível e rollback; ainda não escolheu o orquestrador.", "API e dois workers devem ser implantados em containers com deploy reproduzível e rollback; orquestrador não escolhido.", "Definir implantação e operação sem escolher tecnologia por padrão.", "Compare opções de execução segundo escala, disponibilidade, manutenção da equipe, configuração, secrets, health checks, releases e rollback.", "Não nomear serviço de nuvem nem estimar custo sem região e carga; não fazer deploy real."),
+    ("hibrida-onprem", "Arquitetura híbrida", "Escreva um prompt para integrar um app web hospedado na nuvem com um banco que precisa permanecer na rede local da empresa. A conexão pode cair e o sistema não pode expor o banco diretamente à internet.", "App web em nuvem precisa consultar banco mantido na rede local; conexão sujeita a falha; banco não deve ser exposto publicamente.", "Definir fronteira de integração segura e comportamento em indisponibilidade.", "Compare túnel privado, agente de sincronização e serviço intermediário local conforme direção do tráfego e latência. Modele credenciais e reconexão.", "Não propor porta pública para o banco; não inventar política de dados ou provedor."),
+    ("banco-relacional", "Persistência relacional", "Monta um prompt para escolher e estruturar armazenamento relacional para um sistema de ordens com clientes, itens, pagamentos e histórico. As relações e a necessidade de transação devem ser identificadas antes de desenhar o esquema.", "Sistema de ordens com clientes, itens, pagamentos e histórico; consistência e relações precisam ser analisadas.", "Propor modelo relacional que preserve invariantes e permita evolução.", "Identifique entidades, cardinalidade, chaves, transações, constraints, índices e migrações. Relacione índices às consultas reais.", "Não invente volume ou SGBD; não use JSON como atalho para esconder relações sem avaliar consultas."),
+    ("banco-documental", "Banco documental", "Crie um prompt para avaliar banco documental para perfis de configuração que têm campos diferentes por tipo de cliente. O sistema precisa validar o formato e consultar alguns campos comuns.", "Perfis de configuração variam por tipo de cliente, mas mantêm alguns campos comuns sujeitos a validação e consulta.", "Comparar armazenamento documental com modelo relacional e definir evolução do esquema.", "Analise agregados de leitura e escrita, validação, versionamento de documento, índices e migração de campos.", "Não concluir que esquema flexível dispensa contratos ou validação; não escolher banco sem conhecer consultas e consistência."),
+    ("cache", "Arquitetura de cache", "Faça um prompt para revisar a estratégia de cache de um catálogo que muda durante o dia. O cache acelera a lista, mas detalhes atualizados demoram a aparecer e não existe regra clara de invalidação.", "Catálogo com alterações frequentes; cache acelera lista, mas deixa detalhes desatualizados sem política explícita.", "Definir validade, invalidação e coerência entre lista e detalhe.", "Mapeie chave, fonte de verdade, TTL atual se houver, escrita, invalidação e eventos de atualização. Compare cache local e compartilhado.", "Não inventar tolerância a dado antigo; evite invalidar de forma ampla sem estimar impacto."),
+    ("identidade-sso", "Identidade e SSO", "Gere um prompt para projetar login empresarial com SSO e contas locais temporárias para suporte. Usuários podem pertencer a mais de uma empresa e a sessão deve encerrar ao revogar o acesso.", "Sistema empresarial com SSO, contas locais temporárias de suporte, usuários multiempresa e revogação de acesso.", "Definir identidade, sessão, vinculação de empresa e revogação.", "Mapeie provedores de identidade, vínculo de conta, ciclo de sessão, MFA se exigido, contas de suporte e auditoria. Separe autenticação de autorização.", "Não invente provedor ou política de retenção; não permitir que conta de suporte contorne autorização."),
+    ("autorizacao-acesso", "Autorização e papéis", "Escreve um prompt para revisar arquitetura de permissões num painel em que administradores, operadores e leitores acessam dados diferentes. As permissões precisam ser aplicadas também na API.", "Painel com administradores, operadores e leitores; permissões diferentes devem valer na interface e na API.", "Definir modelo de autorização e pontos de enforcement confiáveis.", "Compare papéis e atributos a partir das regras informadas. Trace checagem por recurso, tenant, operação e contexto na API.", "Não confiar em controle visual como proteção; não inventar papéis ou capacidades não descritos."),
+    ("ameacas-seguranca", "Arquitetura de segurança", "Crie um prompt para fazer threat modeling de um app que recebe arquivos de clientes e os disponibiliza para equipes internas. A análise será passiva, só sobre o repositório e os diagramas fornecidos.", "App de recebimento e consulta interna de arquivos; análise defensiva e passiva sobre repositório e diagramas autorizados.", "Identificar limites de confiança e controles arquiteturais para o fluxo de arquivos.", "Mapeie ativos, atores, entradas, processamento, armazenamento, distribuição e fronteiras de autorização. Classifique riscos com cenário e mitigação.", "Não explorar serviço real, não acessar contas e não expor conteúdo ou credenciais encontrados."),
+    ("privacidade-dados", "Privacidade e ciclo de dados", "Monta um prompt para desenhar o ciclo de dados pessoais de um app de entrega. O usuário pode pedir exportação e exclusão da conta, e alguns registros precisam ser retidos para operação financeira.", "App de entrega com solicitação de exportação e exclusão, mas retenção de alguns registros operacionais financeiros.", "Definir coleta mínima, acesso, retenção, exportação e exclusão por categoria de dado.", "Classifique dados, finalidade, sistemas que recebem cópias, backups, retenção e fluxo de atendimento à solicitação.", "Não invente prazo legal; sinalize retenção que exige decisão jurídica e evite prometer exclusão de cópias que não foram mapeadas."),
+    ("pagamentos-integracoes", "Integrações de pagamento", "Gere um prompt para desenhar a fronteira entre checkout, provedor de pagamento e sistema de pedidos. O provedor atual envia webhooks e pode repetir eventos; o sistema precisa conciliar estado do pedido e pagamento.", "Checkout integrado a provedor existente por API e webhooks repetíveis; estado de pedido e pagamento precisa ser conciliado.", "Definir contrato e ciclo de consistência entre pedido e pagamento.", "Mapeie criação, autorização, confirmação, cancelamento, webhook, repetição e reconciliação periódica. Identifique fonte de verdade para cada estado.", "Não invente nomes de eventos ou garantias do provedor; confirme documentação e não armazene dados de cartão sem requisito autorizado."),
+    ("observabilidade", "Observabilidade", "Faça um prompt para projetar observabilidade de um sistema distribuído com API, fila e workers. A equipe precisa relacionar uma solicitação inicial ao processamento assíncrono sem registrar dados pessoais.", "Sistema com API, fila e workers; correlação ponta a ponta necessária sem conteúdo pessoal nos logs.", "Definir sinais, correlação e retenção de observabilidade segura.", "Descreva logs, métricas, traces, IDs de correlação, contexto propagado, alertas e retenção. Separe telemetria técnica de auditoria.", "Não registrar payload privado ou credenciais; não inventar SLO ou limiares numéricos."),
+    ("alta-disponibilidade-recuperacao", "Alta disponibilidade e recuperação", "Cria um prompt para definir disponibilidade e recuperação de um sistema de reservas. Uma parada curta é aceitável, mas reservas confirmadas não podem desaparecer; ainda não existe RTO ou RPO aprovado.", "Sistema de reservas em que parada curta é aceitável e reservas confirmadas não podem ser perdidas; RTO e RPO ainda não definidos.", "Propor estratégia de resiliência e explicitar metas pendentes.", "Analise dependências, pontos únicos de falha, replicação, backup, restauração, failover e testes de recuperação.", "Não invente RTO/RPO; diferencie disponibilidade da API de durabilidade de reserva."),
+    ("analytics-data-warehouse", "Analytics e data warehouse", "Escreve um prompt para arquitetar relatórios históricos de vendas a partir de um sistema transacional. Os relatórios podem atrasar alguns minutos, e a carga analítica não deve deixar o checkout lento.", "Relatórios históricos de vendas separados do checkout; atraso de alguns minutos é aceitável.", "Separar processamento analítico da carga transacional com atualização rastreável.", "Mapeie extração, transformação, carga, modelo analítico, atraso, correção de dados e consumo. Compare réplica, eventos e lotes conforme evidência.", "Não invente ferramenta ou volume; mostre como detectar atraso e corrigir duplicidade de ingestão."),
+    ("plugins-extensibilidade", "Plugins e extensibilidade", "Gera um prompt para projetar extensões para um produto de gestão. Parceiros poderão adicionar relatórios, mas a extensão não pode acessar dados fora da permissão do parceiro.", "Produto de gestão com extensões de relatório criadas por parceiros e isolamento de permissões por parceiro.", "Definir contrato de extensão, ciclo de vida e fronteira de segurança.", "Compare SDK interno, plugin isolado e API externa. Especifique capacidades concedidas, versionamento, falha, distribuição e compatibilidade.", "Não executar código de parceiro com acesso irrestrito; não invente modelo comercial ou plataforma de plugins."),
+    ("migracao-legado", "Migração de sistema legado", "Monte um prompt para planejar a migração gradual de um sistema legado que atende usuários diariamente. A troca precisa acontecer por etapas e permitir voltar atrás sem perder atualizações feitas durante a transição.", "Sistema legado em uso contínuo; migração gradual; rollback precisa preservar alterações feitas durante a transição.", "Propor fases compatíveis e reversíveis com reconciliação de dados.", "Inspecione contratos e armazenamento atuais, defina expandir-migrar-reduzir quando aplicável, coexistência, validação, tráfego gradual e rollback.", "Não invente janela de parada ou volume; sinalize migrações irreversíveis e mecanismo de reconciliação pendente."),
+]
+
+ASK_EXAMPLES = [
+    ("ASK-001", "Desenha a arquitetura do meu app.", "Qual é o objetivo principal do app e para qual plataforma ele será feito? A IA vai continuar um projeto existente ou começar do zero?"),
+    ("ASK-002", "Faz a arquitetura de um site.", "Que tipo de site você quer construir e o que ele precisa permitir que as pessoas façam? Se já houver um projeto, a IA poderá inspecioná-lo?"),
+    ("ASK-003", "Qual banco de dados eu uso?", "Que dados o sistema precisa guardar e quais consultas ou operações são mais importantes? Sem isso, não dá para comparar bancos de forma útil."),
+    ("ASK-004", "Transforma meu backend em microserviços.", "Qual problema você quer resolver com essa mudança e como o backend está organizado hoje? A arquitetura atual ou o repositório estará disponível para a outra IA?"),
+    ("ASK-005", "Deixa esse sistema escalável.", "Qual parte está chegando ao limite e que evidência você tem, como volume, latência ou erro? Se o projeto estiver disponível, a IA pode investigar antes de propor uma arquitetura."),
+    ("ASK-006", "Migra tudo para a nuvem.", "Qual sistema precisa ser migrado e onde ele roda hoje? Há uma nuvem escolhida, limite de parada ou requisito de residência de dados?"),
+    ("ASK-007", "Faz uma arquitetura segura para meu produto.", "Qual produto ou fluxo deve ser analisado e que material a outra IA poderá acessar? Assim o prompt delimita a revisão sem presumir dados ou serviços."),
+    ("ASK-008", "Projeta uma API para mim.", "Quem vai consumir a API e quais operações ou dados ela precisa oferecer? Há contratos existentes que precisam continuar compatíveis?"),
+]
+
+PROCEED_EXAMPLES = [
+    ("GO-001", "Gera um prompt para projetar um site público de receitas. O conteúdo muda pouco, as páginas precisam aparecer em buscadores e uma pessoa não técnica vai publicar receitas toda semana.", "Site público novo de receitas, conteúdo semanal por pessoa não técnica, páginas indexáveis.", "Escolher arquitetura de publicação e renderização adequada ao ritmo editorial e à descoberta em buscadores.", "Compare site estático com CMS, geração sob demanda ou renderização dinâmica. Defina revisão, publicação, URLs, cache e busca sem pressupor tecnologia ou provedor."),
+    ("GO-002", "Cria um prompt para reorganizar o frontend React existente de um painel. Quero fronteiras entre telas de pedidos, clientes e relatórios, mantendo a API e a navegação atuais.", "Frontend React existente com áreas de pedidos, clientes e relatórios; API e navegação devem permanecer compatíveis.", "Propor módulos de frontend coesos sem alterar contratos externos.", "Inspecione componentes e dependências, defina responsabilidade e fluxo de estado por área e identifique compartilhamento legítimo. Não faça reorganização apenas por tamanho de arquivo."),
+    ("GO-003", "Faz um prompt para desenhar arquitetura offline-first de um app Android de notas. O app já tem banco local; criar e editar devem funcionar sem rede e sincronizar quando a conexão voltar.", "App Android com banco local; leitura e escrita offline e sincronização posterior são requisitos confirmados.", "Definir propriedade local dos dados, envio pendente e comportamento de conflito.", "Inspecione banco e sincronização atuais, modele estados local, pendente e remoto, idempotência, reconexão e conflito. Não escolha silenciosamente qual versão vence."),
+    ("GO-004", "Quero um prompt para projetar um SaaS multiempresa. Cada empresa tem equipe e projetos próprios; usuários podem pertencer a duas empresas e não podem consultar dados da outra sem trocar o contexto ativo.", "SaaS multiempresa com equipes e projetos segregados; usuário pode pertencer a várias empresas e seleciona contexto ativo.", "Definir isolamento, contexto de tenant e autorização em todas as consultas.", "Compare opções de isolamento e escopo de sessão, trace a validação por recurso e explique auditoria, migração e operações administrativas. Não considere a interface suficiente para proteger os dados."),
+    ("GO-005", "Gera um prompt para arquitetura de colaboração em documentos. Várias pessoas editam ao mesmo tempo, usuários podem ficar offline e as mudanças precisam ser reconciliadas ao reconectar sem apagar conteúdo silenciosamente.", "Editor colaborativo com concorrência, edição offline e reconciliação explícita após reconexão.", "Escolher estratégia de consistência e recuperação adequada ao formato do documento.", "Compare estratégias para concorrência usando a estrutura real dos documentos. Modele ordenação, versionamento, reconexão, conflito, histórico e indicação visual. Não escolha técnica por popularidade."),
+    ("GO-006", "Monta um prompt para modularizar meu backend atual. Ele é um monólito, a equipe tem cinco pessoas e quer separar domínio de cobrança, usuários e relatórios sem assumir custo de operar vários serviços.", "Backend monolítico existente, equipe de cinco pessoas e domínios de cobrança, usuários e relatórios; operar vários serviços não é objetivo.", "Definir módulos internos e plano incremental mantendo implantação simples.", "Inspecione dependências, propriedade dos dados e transações; proponha módulos, contratos internos e etapas de extração. Compare microserviços apenas como possibilidade futura, não como destino obrigatório."),
+    ("GO-007", "Escreve um prompt para projetar o checkout de uma loja. O provedor de pagamento já está integrado e tem documentação no repositório. É importante que webhook repetido não duplique pedido e que falha de rede não gere cobrança duplicada.", "Loja existente com provedor e documentação disponíveis no repositório; webhook pode repetir; evitar pedidos e cobranças duplicados.", "Definir estados e idempotência no fluxo entre checkout, pagamento e pedido.", "Leia o contrato do provedor, modele autorização, confirmação, repetição, webhook e reconciliação. Identifique a fonte de verdade para cada estado e trate resultado ambíguo sem repetir cobrança às cegas."),
+    ("GO-008", "Crie um prompt para comparar opções de arquitetura de nuvem para uma API e workers. Quero evitar dependência de um provedor específico, manter deploy reproduzível e conseguir restaurar dados após falha. O projeto e os volumes atuais estão no repositório.", "API e workers com preferência por portabilidade, deploy reproduzível e restauração de dados; projeto e volumes disponíveis no repositório.", "Comparar topologias portáveis a partir da carga observada e desenhar recuperação verificável.", "Inspecione configuração e volumes antes de comparar execução em containers, serviços gerenciados e opções híbridas. Avalie observabilidade, secrets, backup, restauração, custo operacional e trade-offs sem inventar preço ou provedor."),
 ]
 
 
-CASES.extend([
-    {
-        "id": "EX-025", "file": "25-erro-vago-pergunta.jsonl", "category": "bug",
-        "turns": [("user", "Faz um prompt pra corrigir erro."), ("assistant", "Qual erro aparece e o que deveria acontecer? Diga o que aconteceu, em qual ação e, se tiver, cole a mensagem completa ou o trecho do log. Ainda não vou montar o prompt porque falta saber qual problema a outra IA deve corrigir.")],
-        "request": "Faz um prompt pra corrigir erro.", "no_final_prompt": True,
-    },
-    {
-        "id": "EX-026", "file": "26-app-tarefas-vago-pergunta.jsonl", "category": "app",
-        "turns": [("user", "Gera um prompt pra fazer um app de tarefas."), ("assistant", "Para escrever um prompt executável sem escolher por você: o app é para Android, iOS, web ou outra plataforma? A IA deve continuar um projeto existente ou começar do zero?")],
-        "request": "Gera um prompt pra fazer um app de tarefas.", "no_final_prompt": True,
-    },
-    {
-        "id": "EX-027", "file": "27-crash-vago-pergunta.jsonl", "category": "bug",
-        "turns": [("user", "Cria um prompt pra outra IA corrigir o crash do meu app."), ("assistant", "Qual mensagem ou stack trace aparece? Diga também quando o app fecha, os passos que levam ao crash e o que deveria aparecer. Se puder, envie o trecho completo do log. Sem esses dados eu teria que adivinhar a causa.")],
-        "request": "Cria um prompt pra outra IA corrigir o crash do meu app.", "no_final_prompt": True,
-    },
-    {
-        "id": "EX-028", "file": "28-app-blog-vago-pergunta.jsonl", "category": "app",
-        "turns": [("user", "Faz um prompt pra criar um app de blog."), ("assistant", "Em qual plataforma o blog deve funcionar e a IA vai continuar um projeto existente ou criar um projeto do zero? Ainda não vou presumir país, público, idioma ou funções que você não mencionou.")],
-        "request": "Faz um prompt pra criar um app de blog.", "no_final_prompt": True,
-    },
-    {
-        "id": "EX-029", "file": "29-app-blog-especificado.jsonl", "category": "app",
-        "turns": [("user", "Faz um prompt pra criar um app de blog."), ("assistant", "Em qual plataforma o blog deve funcionar e a IA vai continuar um projeto existente ou criar um projeto do zero?"), ("user", "Web, para continuar meu projeto React. Quero criar, editar, salvar como rascunho, publicar e excluir posts. Só isso por enquanto.")],
-        "request": "Faz um prompt pra criar um app de blog.",
-        "context": "Projeto React web existente. O escopo confirmado é criar, editar, salvar como rascunho, publicar e excluir posts. A pessoa não informou país, público, categorias, comentários ou integrações.",
-        "objective": "Implementar a gestão básica de posts dentro do projeto existente, respeitando o estado de rascunho e publicação.",
-        "steps": ["Inspecione rotas, modelos, armazenamento, componentes e padrões visuais do projeto React.", "Implemente criação e edição usando campos e regras encontrados no projeto ou confirmados pela pessoa.", "Permita salvar rascunho e publicar como ações distintas, com o estado visível e persistido corretamente.", "Implemente exclusão pelo fluxo existente e preserve navegação e retorno.", "Trate lista vazia, carregamento, sucesso e falha sem mostrar publicação confirmada antes da persistência.", "Mantenha apenas os recursos pedidos e não altere telas não relacionadas."],
-        "limits": ["Não invente que o blog é brasileiro ou voltado a um público específico.", "Não acrescente comentários, categorias, curtidas, login ou integração externa.", "Não escolha tecnologia ou banco novo antes de inspecionar o projeto."],
-        "checks": ["Percorra criar, editar, salvar rascunho, publicar, reabrir e excluir um post.", "Use verificações existentes e relate somente o que foi executado."],
-    },
-    {
-        "id": "EX-030", "file": "30-bug-resposta-completa.jsonl", "category": "bug",
-        "turns": [("user", "Cria um prompt pra corrigir o crash do app ao abrir a galeria."), ("assistant", "Qual erro aparece no log e o que deveria acontecer ao abrir a galeria?"), ("user", "Android. O Logcat mostra IllegalStateException em GalleryViewModel.loadAlbums. Só ocorre quando ainda não existem álbuns salvos; nesse caso a tela deveria mostrar o estado vazio. O repo está disponível.")],
-        "request": "Cria um prompt pra corrigir o crash do app ao abrir a galeria.",
-        "context": "App Android com repositório acessível. O Logcat mostra IllegalStateException em GalleryViewModel.loadAlbums. O crash ocorre quando não há álbuns salvos; o resultado esperado é exibir o estado vazio. A causa específica precisa ser confirmada no código.",
-        "objective": "Confirmar a origem do crash e representar corretamente a ausência de álbuns, sem esconder outras falhas.",
-        "steps": ["Inspecione o ViewModel, a consulta de álbuns, o repositório e a definição do estado vazio.", "Siga o caminho de leitura sem registros e localize a primeira condição que lança a exceção.", "Confirme se ausência de álbuns é um resultado válido ou se o erro indica falha de armazenamento.", "Implemente o estado vazio no ponto correto e mantenha erros reais observáveis e recuperáveis.", "Preserve a exibição e as ações quando houver álbuns e não altere outras telas."],
-        "limits": ["Não presuma a causa apenas pelo tipo da exceção.", "Não retorne lista vazia para toda exceção.", "Não invente arquivos adicionais nem declare reprodução sem executá-la."],
-        "checks": ["Verifique coleção vazia, coleção com álbuns e falha real de leitura.", "Relate arquivos alterados, comandos executados e casos não verificados."],
-    },
-    {
-        "id": "EX-031", "file": "31-saida-uma-vez.jsonl", "category": "feature",
-        "turns": [("user", "Gera um prompt para outra IA adicionar um botão de exportar CSV na tela de pedidos. Use os campos que a tela já mostra. Não quero explicação, repetição do meu pedido nem texto depois do bloco do prompt.")],
-        "request": "Gera um prompt para outra IA adicionar um botão de exportar CSV na tela de pedidos. Use os campos que a tela já mostra. Não quero explicação, repetição do meu pedido nem texto depois do bloco do prompt.",
-        "context": "Tela de pedidos existente. A exportação usa os campos exibidos e a resposta precisa terminar após o bloco copiável.",
-        "objective": "Instruir a IA executora a implementar exportação CSV coerente com a tela atual e seus dados.",
-        "steps": ["Inspecione a tela, os campos exibidos, a origem dos pedidos e os padrões de arquivo do projeto.", "Ligue a exportação à consulta atual e respeite filtros ativos se já existirem.", "Gere cabeçalhos claros e escape valores conforme o formato CSV.", "Trate conjunto vazio e falha com o padrão existente.", "Não altere dados de pedidos nem acrescente campos que a tela não mostra."],
-        "limits": ["Não copie literalmente a solicitação para o prompt.", "Não acrescente explicação depois do bloco final.", "Não invente campos, caminhos ou bibliotecas."],
-        "checks": ["Confira separadores, aspas, acentos e exportação sem resultados com meios existentes.", "Relate somente verificações realmente feitas."],
-    },
-    {
-        "id": "EX-032", "file": "32-app-especificado-sem-citacao.jsonl", "category": "app",
-        "turns": [("user", "Preciso de um prompt para outra IA montar no meu app Android existente uma lista de tarefas. Quero criar e editar tarefas, organizar por listas, colocar prazo opcional e salvar local. Sem login ou nuvem. Manter as cores atuais.")],
-        "request": "Preciso de um prompt para outra IA montar no meu app Android existente uma lista de tarefas. Quero criar e editar tarefas, organizar por listas, colocar prazo opcional e salvar local. Sem login ou nuvem. Manter as cores atuais.",
-        "context": "App Android existente. A pessoa quer criar e editar tarefas, organizar por listas, usar prazo opcional, persistir localmente e manter as cores atuais. Login e nuvem estão fora do escopo.",
-        "objective": "Construir a jornada solicitada de tarefas no app atual, usando padrões e persistência existentes.",
-        "steps": ["Inspecione navegação, telas, modelos e armazenamento local antes de escolher como implementar.", "Conecte criar e editar tarefa à lista escolhida e ao prazo opcional.", "Garanta que alterações persistidas reapareçam ao reabrir o app.", "Trate formulário inválido, ausência de tarefas, carregamento e erro de armazenamento.", "Mantenha cores e componentes do projeto e limite a mudança à área de tarefas."],
-        "limits": ["Não copie literalmente a frase do usuário para o prompt.", "Não acrescente login, nuvem, notificações ou dependência sem necessidade demonstrada.", "Não invente plataforma, arquivos ou dados do projeto."],
-        "checks": ["Confira criar e editar, atribuição a lista, prazo vazio ou preenchido e reabertura do app.", "Relate o que foi realmente verificado e qualquer limitação."],
-    },
-])
+def slugify(text):
+    value = unicodedata.normalize("NFKD", text.lower())
+    value = "".join(char for char in value if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]+", "-", value).strip("-")
 
 
-def final_prompt(case):
-    if case.get("no_final_prompt"):
-        return None
-    context = case["context"]
-    steps = "\n".join(f"{n}. {step}" for n, step in enumerate(case["steps"], 1))
-    limits = "\n".join(f"- {item}" for item in case["limits"])
-    checks = "\n".join(f"- {item}" for item in case["checks"])
-    return f"""Você é a IA responsável por executar a tarefa no projeto real. Trabalhe somente com arquivos, dados, ferramentas e permissões realmente disponíveis nesta conversa. Não invente evidências, caminhos, tecnologias ou resultados.
+def architecture_prompt(context, objective, focus):
+    return f"""Você é responsável por analisar e propor uma arquitetura de software adequada ao contexto confirmado. Entregue uma proposta fundamentada, não uma escolha por moda. Não implemente código, a menos que isso seja pedido explicitamente.
 
-CONTEXTO RELEVANTE CONFIRMADO NA CONVERSA
+CONTEXTO RELEVANTE
 {context}
 
-RESULTADO ESPERADO
-{case['objective']}
+OBJETIVO DA ANÁLISE
+{objective}
 
-MÉTODO DE TRABALHO
-{CATEGORY_METHOD[case['category']]}
+FOCO ARQUITETURAL DESTA SOLICITAÇÃO
+{focus}
 
-ETAPAS PARA ESTA TAREFA
-{steps}
+MÉTODO DE ANÁLISE
 
-LIMITES QUE DEVEM SER PRESERVADOS
-{limits}
+1. Separe requisitos explícitos, fatos observados, hipóteses e decisões ainda abertas. Não acrescente país, escala, equipe, orçamento, provedor, regulação ou ferramenta que não tenha sido informada ou observada.
+2. Se o repositório, diagramas, contratos ou documentação estiverem disponíveis, inspecione os materiais relevantes antes de recomendar mudanças. Se não estiverem acessíveis, diga o que falta e formule a análise com base apenas no contexto confirmado.
+3. Desenhe os componentes necessários, a responsabilidade de cada um, as fronteiras de domínio e os fluxos de dados e chamadas. Indique onde ficam estado, persistência, identidade e integrações quando forem pertinentes a este caso.
+4. Analise especificamente o foco indicado acima. Verifique os atributos de qualidade que realmente importam aqui, como segurança, privacidade, consistência, disponibilidade, latência, custo operacional e facilidade de evolução.
+5. Compare no máximo três alternativas plausíveis. Para cada uma, explique benefícios, limitações, dependências, custo de operação e condição em que seria adequada. Não apresente uma tecnologia como requisito sem evidência.
+6. Percorra falhas e recuperação relevantes: dependência indisponível, repetição, dados antigos, migração, concorrência ou perda de conexão, conforme o cenário. Mostre como cada falha aparece para quem usa o sistema.
+7. Recomende uma opção proporcional ao contexto. Apresente etapas incrementais e reversíveis quando houver sistema existente. Identifique riscos, decisões bloqueadoras e perguntas que continuam abertas.
 
-VERIFICAÇÃO
-{checks}
-- Não diga que leu arquivos, reproduziu o erro, executou testes, mediu desempenho ou publicou sem ter feito isso.
-- Se faltar evidência essencial ou o repositório não estiver acessível, diga exatamente qual arquivo, log, captura ou decisão precisa receber. Não adivinhe.
-- Diferencie fatos observados de hipóteses e conclusões.
+ENTREGÁVEIS
 
-RESPOSTA FINAL
-Informe o resultado visível, os arquivos alterados ou a confirmação de que nenhum foi alterado, o motivo de cada mudança, as verificações realmente executadas e limitações restantes. Não prometa ausência total de erros e não declare sucesso além do que foi confirmado."""
+Apresente um resumo da recomendação, requisitos e premissas, mapa de componentes e responsabilidades, principais fluxos de dados, alternativas comparadas e trade-offs, riscos e estratégia de evolução. Use um diagrama apenas se ele esclarecer as fronteiras ou os fluxos. Diferencie decisão fundamentada de hipótese e não invente números de desempenho ou custo.
 
+LIMITES
 
-def make_messages(case):
-    messages = [{"role": role, "content": content} for role, content in case["turns"]]
-    prompt = final_prompt(case)
-    if prompt is None:
-        return messages
-    messages.append({"role": "assistant", "content": f"Segue o prompt:\n{FENCE}text\n{prompt}\n{FENCE}"})
-    return messages
+- Não escolha monólito, microsserviços, banco, nuvem ou framework sem relacionar a escolha aos requisitos e materiais observados.
+- Não transforme uma proposta em implementação nem altere arquivos sem autorização explícita.
+- Não trate falta de informação como motivo para inventar. Pergunte somente se a resposta puder mudar materialmente a recomendação; se não bloquear, apresente a lacuna como decisão aberta e continue com alternativas.
+- Não repita nem cite literalmente o pedido do usuário dentro da proposta. Use apenas a síntese e os requisitos confirmados desta instrução.
+- Não alegue que inspecionou código, executou testes ou mediu algo sem ter feito isso.
+
+Ao final, registre limitações da análise, evidências usadas e perguntas que precisam de resposta antes da implementação."""
 
 
-def write_examples():
+def final_message(prompt):
+    return f"Segue o prompt:\n{FENCE}text\n{prompt}\n{FENCE}"
+
+
+def make_topic_record(index, topic):
+    slug, title, request, context, objective, focus, risk = topic
+    focus = f"{focus} Risco específico a esclarecer: {risk}"
+    prompt = architecture_prompt(context, objective, focus)
+    return {
+        "id": f"ARQ-{index:03d}",
+        "category": "arquitetura",
+        "topic": title,
+        "messages": [
+            {"role": "user", "content": request},
+            {"role": "assistant", "content": final_message(prompt)},
+        ],
+    }
+
+
+def make_ask_records():
+    return [{
+        "id": identifier,
+        "category": "pedir_contexto",
+        "messages": [
+            {"role": "user", "content": request},
+            {"role": "assistant", "content": question},
+        ],
+    } for identifier, request, question in ASK_EXAMPLES]
+
+
+def make_proceed_records():
+    rows = []
+    for identifier, request, context, objective, focus in PROCEED_EXAMPLES:
+        prompt = architecture_prompt(context, objective, focus)
+        rows.append({
+            "id": identifier,
+            "category": "seguir_com_contexto",
+            "messages": [
+                {"role": "user", "content": request},
+                {"role": "assistant", "content": final_message(prompt)},
+            ],
+        })
+    return rows
+
+
+def validate_record(row):
+    messages = row["messages"]
+    if not messages or any(m["role"] not in {"user", "assistant"} for m in messages):
+        raise ValueError(f"Mensagens inválidas: {row['id']}")
+    assistant = [m["content"] for m in messages if m["role"] == "assistant"]
+    final = next((text for text in reversed(assistant) if FENCE in text), None)
+    for message in messages:
+        text = message["content"]
+        if "\ufffd" in text or "⚙" in text or "FERROTES" in text or "MÉTODO DE TRABAJO" in text or "architecure" in text:
+            raise ValueError(f"Texto corrompido ou idioma misturado: {row['id']}")
+    if final is not None:
+        if final.count(FENCE) != 2 or not final.startswith(f"Segue o prompt:\n{FENCE}text\n") or not final.endswith(f"\n{FENCE}"):
+            raise ValueError(f"Bloco ou encerramento inválido: {row['id']}")
+        first_user = next(m["content"] for m in messages if m["role"] == "user")
+        if first_user in final:
+            raise ValueError(f"Pedido do usuário copiado literalmente: {row['id']}")
+        lines = [line.strip() for line in final.splitlines() if line.strip()]
+        duplicated = [line for line, count in Counter(lines).items() if count > 1]
+        if duplicated:
+            raise ValueError(f"Linhas repetidas em {row['id']}: {duplicated[:2]}")
+    return final is not None
+
+
+def write_jsonl(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        for row in rows:
+            validate_record(row)
+            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+def build():
+    if len(TOPICS) != 50 or len({item[0] for item in TOPICS}) != 50:
+        raise ValueError("A lista precisa conter exatamente 50 tópicos únicos de arquitetura.")
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    categories = Counter()
-    for case in CASES:
-        row = {"id": case["id"], "category": case["category"], "messages": make_messages(case)}
-        serialized = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
-        if "*" in serialized or "\ufffd" in serialized or "⚙" in serialized:
-            raise ValueError(f"Caractere não permitido no exemplo {case['id']}")
-        final = next((m["content"] for m in reversed(row["messages"]) if m["role"] == "assistant" and "```text" in m["content"]), None)
-        if final is not None:
-            if final.count(FENCE) != 2 or not final.startswith(f"Segue o prompt:\n{FENCE}text\n") or not final.endswith(f"\n{FENCE}"):
-                raise ValueError(f"Bloco ou encerramento inválido no exemplo {case['id']}")
-            if case["request"] in final:
-                raise ValueError(f"Pedido copiado literalmente para o prompt no exemplo {case['id']}")
-        (OUTPUT / case["file"]).write_text(serialized + "\n", encoding="utf-8")
-        categories[case["category"]] += 1
-    (ROOT / "gerador" / "PROMPT_BASE.txt").write_text(BASE_PROMPT + "\n", encoding="utf-8")
+    # Remove somente os antigos JSONL de treinamento desta pasta; documentos e configurações permanecem.
+    for old in OUTPUT.glob("*.jsonl"):
+        old.unlink()
+    for index, topic in enumerate(TOPICS, 1):
+        slug, title = topic[0], topic[1]
+        row = make_topic_record(index, topic)
+        write_jsonl(OUTPUT / f"ARQ-{index:03d}-{slug}.jsonl", [row])
+    ask_rows = make_ask_records()
+    proceed_rows = make_proceed_records()
+    write_jsonl(OUTPUT / "DEC-001-pedir-contexto.jsonl", ask_rows)
+    write_jsonl(OUTPUT / "DEC-002-seguir-sem-recusa.jsonl", proceed_rows)
+    BASE_PROMPT_PATH = ROOT / "gerador" / "PROMPT_BASE.txt"
+    BASE_PROMPT_PATH.write_text(BASE_PROMPT + "\n", encoding="utf-8")
+    total_records = 50 + len(ask_rows) + len(proceed_rows)
     manifest = {
         "format": "jsonl-chat-messages-v1",
-        "examples": len(CASES),
-        "categories": dict(sorted(categories.items())),
-        "source": "treinamento/exemplos/*.jsonl",
-        "notes": ["Cada exemplo é uma conversa completa ou uma pergunta de esclarecimento ainda sem prompt final.", "Use todas as mensagens. Não corte exemplos em um limite fixo de caracteres.", "O pedido do usuário serve para interpretação e não deve ser copiado literalmente para o prompt final.", "A resposta final encerra imediatamente após um único bloco de código.", "O prompt-base fica em gerador/PROMPT_BASE.txt e não é uma amostra do conjunto."],
+        "training_files": 52,
+        "architecture_files": 50,
+        "decision_files": 2,
+        "conversation_records": total_records,
+        "architecture_records": 50,
+        "ask_for_context_records": len(ask_rows),
+        "proceed_with_context_records": len(proceed_rows),
+        "source_globs": ["treinamento/exemplos/ARQ-*.jsonl", "treinamento/exemplos/DEC-*.jsonl"],
+        "notes": [
+            "O pedido original é usado para entender a intenção e não é copiado literalmente para o prompt final.",
+            "As conversas DEC-001 ensinam a fazer perguntas quando contexto essencial falta.",
+            "As conversas DEC-002 ensinam a gerar o prompt quando já há base suficiente, sem recusa desnecessária.",
+            "Cada resposta final termina imediatamente após um único bloco de código.",
+            "O prompt-base e os documentos não são exemplos do conjunto de treinamento.",
+        ],
     }
     (ROOT / "treinamento" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Gerados {len(CASES)} exemplos em {len(categories)} categorias.")
+    print(f"Gerados 50 arquivos de arquitetura e 2 arquivos de decisão, com {total_records} conversas.")
 
 
 if __name__ == "__main__":
-    write_examples()
+    build()

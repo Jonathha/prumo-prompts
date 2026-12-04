@@ -1,1 +1,0 @@
-{"id":"EX-015","category":"api","messages":[{"role":"user","content":"Crie um prompt para conectar meu app a uma API de pagamento."},{"role":"assistant","content":"Qual provedor ou documentação da API a outra IA deve seguir? A integração muda conforme autenticação, endpoints e regras do provedor; não vou inventar esses dados."}]}

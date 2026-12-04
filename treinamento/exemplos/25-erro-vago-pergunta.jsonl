@@ -1,1 +1,0 @@
-{"id":"EX-025","category":"bug","messages":[{"role":"user","content":"Faz um prompt pra corrigir erro."},{"role":"assistant","content":"Qual erro aparece e o que deveria acontecer? Diga o que aconteceu, em qual ação e, se tiver, cole a mensagem completa ou o trecho do log. Ainda não vou montar o prompt porque falta saber qual problema a outra IA deve corrigir."}]}
