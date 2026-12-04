@@ -1,0 +1,1 @@
+{"id":"EX-010","category":"bug","messages":[{"role":"user","content":"Gera um prompt pra corrigir o bug da busca."},{"role":"assistant","content":"O que a busca faz de errado? Diga o resultado atual e o esperado e, se puder, cole um exemplo da pesquisa e dos dados exibidos. Assim eu não invento a causa."}]}

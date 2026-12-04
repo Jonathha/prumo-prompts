@@ -1,5 +1,3 @@
-# Licença pendente de definição
+# Licença
 
-Este repositório foi preparado para publicação pública, mas o proprietário ainda não escolheu uma licença para reutilização do conteúdo. A visibilidade pública do GitHub, por si só, não concede autorização ampla para copiar, redistribuir ou incorporar os prompts em outros produtos.
-
-Antes de permitir reutilização por terceiros, escolha uma licença apropriada para os textos e confirme que ela corresponde ao uso pretendido para a biblioteca e para treinamento de IA.
+Este repositório está público, mas ainda não foi definida uma licença para reutilização do conteúdo. A visibilidade pública não concede por si só autorização ampla de cópia ou redistribuição. O proprietário pode escolher uma licença apropriada antes de conceder esses direitos.

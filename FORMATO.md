@@ -1,14 +1,11 @@
-# Formato dos prompts
+# Formato do conjunto de treinamento
 
-Cada arquivo individual contém:
+Cada arquivo em `treinamento/exemplos/` contém uma linha JSON válida, codificada em UTF-8, com três campos:
 
-- **ID:** código estável `ENG-NNN`.
-- **Área e categoria:** agrupamento no índice.
-- **Modo:** implementação, revisão sem edição, proposta sem implementação ou análise específica.
-- **Quando usar:** intenção coberta.
-- **Exemplo de pedido:** entrada completa que a IA geradora recebe da pessoa.
-- **Informações úteis:** dados que podem ser pedidos se realmente forem necessários.
-- **Prompt de saída:** texto completo que a IA geradora entrega à IA programadora para executar ou analisar a tarefa. A extensão deve acompanhar o número de decisões e estados do cenário, sem repetição vazia.
-- **Critério de conclusão:** resultado que torna a tarefa verificável.
+- `id`: identificador estável do exemplo.
+- `category`: tipo de pedido.
+- `messages`: sequência ordenada de mensagens com `role` igual a `user` ou `assistant` e texto completo em `content`.
 
-Não preencha lacunas com detalhes inventados. Na adaptação, substitua o exemplo pela solicitação real do usuário e remova campos que não se aplicam.
+Uma amostra pode terminar com uma pergunta de esclarecimento, sem prompt final. Outras contêm a conversa de esclarecimento seguida da resposta final da IA geradora. A resposta final deve trazer o pedido original dentro do prompt e colocar o prompt completo em um único bloco de código `text`.
+
+Para treinar, leia cada arquivo JSONL integralmente e preserve a ordem das mensagens. Não corte o texto em mil caracteres nem combine mensagens de arquivos diferentes. Use somente os JSONL da pasta de exemplos como dados; o prompt-base é carregado separadamente como instrução de sistema.

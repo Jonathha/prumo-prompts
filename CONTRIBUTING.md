@@ -1,11 +1,7 @@
 # Como contribuir
 
-1. Escolha um comportamento ou necessidade que ainda não esteja bem coberto.
-2. Crie um arquivo com ID livre e use a estrutura de `FORMATO.md`.
-3. Inclua um pedido de usuário realista e o prompt que a IA geradora entregaria.
-4. Explique um critério de conclusão observável e limites de honestidade.
-5. Compare com prompts da mesma categoria para evitar duplicação por sinônimos.
-6. Atualize o índice da categoria e o README quando a contagem mudar.
-7. Não inclua chaves, dados pessoais, repositórios privados ou alegações de teste não executado.
+Adicione ou atualize uma conversa de treinamento em `tools/build_training_set.py` e regenere a pasta com `python3 tools/build_training_set.py`.
 
-Mantenha cada prompt em português claro. Mudanças amplas no comportamento da IA geradora devem atualizar também `gerador/INSTRUCOES.md` e `QUALIDADE.md`.
+Cada amostra precisa mostrar uma situação realista. Se o pedido estiver incompleto, inclua uma pergunta breve e pare a conversa nesse ponto ou forneça a resposta do usuário antes de gerar o prompt. Se houver informação suficiente, o prompt final deve incorporar o pedido original, detalhes confirmados, etapas específicas, limites, verificações e forma de relatar o resultado.
+
+Use português claro, não misture assuntos e não inclua credenciais, dados pessoais, texto corrompido ou alegações de verificação. Confira os critérios em `QUALIDADE.md`.

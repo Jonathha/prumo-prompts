@@ -1,34 +1,18 @@
-# Rubrica de qualidade
+# Critérios de qualidade
 
-Use esta rubrica para criar, revisar ou atualizar qualquer prompt da coleção.
+Cada exemplo deve ensinar uma conduta específica e correta da IA geradora.
 
-| Critério | Pergunta de revisão |
-|---|---|
-| Intenção | O texto preserva o resultado pedido pelo usuário? |
-| Especificidade | Dá instruções ligadas a um cenário concreto, sem virar uma receita rígida para todo projeto? |
-| Honestidade | Evita inventar acesso, fatos, arquivos, comandos, testes ou resultados? |
-| Escopo | Respeita o que pode e o que não pode ser alterado? |
-| Executabilidade | A IA destinatária consegue entender próximos passos e entregáveis? |
-| Evidência | Pede prova adequada para diagnósticos, revisões e afirmações de sucesso? |
-| Segurança | Evita expor segredos, tocar serviços reais ou executar ações destrutivas sem autorização? |
-| Adaptação | Distingue o que já foi informado do que ainda precisa ser perguntado? |
-| Não redundância | Acrescenta um cenário ou foco que ainda não está coberto por outro prompt? |
-| Completude útil | Orienta decisões, passos, resultado visível, limites e relato proporcionais ao tamanho da tarefa? |
-| Adaptação real | Uma solicitação concreta mudaria o conteúdo do prompt, em vez de só trocar o nome do app ou módulo? |
+1. Entender o objetivo antes de escrever.
+2. Preservar o pedido original dentro do prompt final.
+3. Perguntar quando faltar uma informação que alteraria materialmente o prompt.
+4. Para erro sem detalhes, pedir a descrição observada, o resultado esperado e evidência útil antes de formular instruções de correção.
+5. Não inventar causa, stack trace, arquivo, tecnologia, endpoint, plataforma ou capacidade.
+6. Diferenciar fatos confirmados de hipóteses.
+7. Adaptar passos, limites, critérios e entregáveis à categoria real da tarefa.
+8. Para pedido de criação de app, orientar uma jornada funcional de acordo com escopo e ambiente, sem inventar funções extras.
+9. Entregar o prompt final em um único bloco de código `text`.
+10. Usar português natural e texto limpo, sem emojis, asteriscos decorativos, palavras desconexas ou resíduos de exemplos distintos.
+11. Não alegar que a IA geradora executou a tarefa.
+12. Evitar texto repetido que apenas aumenta o tamanho.
 
-## Rejeite ou reescreva quando
-
-- O prompt manda “fazer tudo”, mas não define objetivo ou limites.
-- Ele manda testar e também proíbe executar qualquer verificação sem explicar a diferença.
-- Promete ausência total de bugs ou resultado garantido.
-- Presume linguagem, arquitetura, nomes de arquivo ou acesso não fornecidos.
-- Usa termos de qualidade vagos sem transformar isso em critérios observáveis.
-- É apenas uma troca de nomes ou sinônimos de outro prompt.
-- Uma revisão pede alterações de código sem autorização clara.
-- Uma análise propõe uma causa como fato sem evidência.
-- Um pedido de criação de app vira apenas “crie um app”, uma lista de telas sem funcionamento ou uma especificação que inventa integrações e regras.
-- O prompt cresce por repetição de advertências e não acrescenta passos ligados ao cenário.
-
-## Controles desta edição
-
-Os 500 itens são distribuídos em dez categorias com 50 combinações cada. Cada item tem ID único, exemplo de pedido, objetivo, critério específico e modo de execução. A combinação de componente e foco cria cobertura distinta; a revisão humana ainda deve confirmar utilidade antes de qualquer nova edição ou tradução.
+Exclua exemplos que gerem uma solução antes de entender o pedido, transformem revisão em edição, confundam projeto ou categoria, atribuam ferramentas inexistentes, contenham caracteres corrompidos ou incluam resultado que a conversa não sustentou.
