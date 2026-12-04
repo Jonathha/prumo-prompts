@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import re
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 FENCE = chr(96) * 3
@@ -388,7 +389,8 @@ CATEGORY_TEMPLATES = {
 
 
 def slugify(value):
-    value = value.lower().replace("ç", "c").replace("ã", "a").replace("õ", "o").replace("á", "a").replace("à", "a").replace("é", "e").replace("ê", "e").replace("í", "i").replace("ó", "o").replace("ô", "o").replace("ú", "u")
+    value = unicodedata.normalize("NFKD", value.lower())
+    value = "".join(char for char in value if not unicodedata.combining(char))
     value = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
     return value
 
@@ -645,6 +647,9 @@ Antes de permitir reutilização por terceiros, escolha uma licença apropriada 
 
 def main():
     entries = []
+    prompt_root = ROOT / "prompts" / "engenharia-de-codigo"
+    for stale_prompt in prompt_root.rglob("eng-*.md"):
+        stale_prompt.unlink()
     next_id = 1
     for category in CATEGORIES:
         for component in category["components"]:
