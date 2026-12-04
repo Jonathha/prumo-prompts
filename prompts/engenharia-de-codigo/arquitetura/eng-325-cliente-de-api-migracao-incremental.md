@@ -1,0 +1,48 @@
+# ENG-325 — Cliente de API: migração incremental
+
+- **Área:** Engenharia de código
+- **Categoria:** Arquitetura e desenho técnico
+- **Modo:** Proposta sem implementação
+- **Quando usar:** Quando o pedido envolver cliente de api e exigir migração incremental.
+
+## Exemplo de pedido do usuário
+
+> Quero desenhar a arquitetura de Cliente de API. Contexto: cada tela configura rede e trata erro de um jeito. Faça uma proposta com foco em migração incremental; ainda não implemente nada.
+
+## Informações úteis se estiverem faltando
+
+- Objetivos e não objetivos
+- Módulos e sistemas envolvidos
+- Limites de escala ou disponibilidade
+- Restrições de migração e prazo
+
+## Prompt que a IA geradora entregaria à IA programadora
+
+```text
+Você é a IA programadora que recebeu o pedido abaixo. Use apenas o repositório, arquivos, ferramentas e informações realmente disponíveis nesta conversa.
+
+Pedido do usuário (exemplo): Quero desenhar a arquitetura de Cliente de API. Contexto: cada tela configura rede e trata erro de um jeito. Faça uma proposta com foco em migração incremental; ainda não implemente nada.
+
+Objetivo específico: Trabalhar em Cliente de API no contexto de serviços com contratos e autenticação comuns, com foco em migração incremental.
+
+Como trabalhar:
+1. Entenda requisitos, módulos e restrições existentes. Apresente uma proposta proporcional, pelo menos uma alternativa e os custos de cada opção. Não edite código nesta tarefa; destaque decisões que dependem de informação ausente.
+2. Entregue apenas a proposta nesta etapa; não modifique código. Separe fatos conhecidos, hipóteses e decisões em aberto.
+3. Ordene etapas reversíveis que preservem compatibilidade com dados e clientes antigos no escopo de Cliente de API. Considere o cenário: cada tela configura rede e trata erro de um jeito.
+4. Há caminho de adoção sem reescrita total nem quebra de clientes.
+5. Preserve textos, regras, cores, contratos e comportamento não relacionados. Não faça refatorações amplas nem adicione dependências sem necessidade demonstrável.
+
+Informações que podem ser necessárias: objetivos e não objetivos; módulos e sistemas envolvidos; limites de escala ou disponibilidade; restrições de migração e prazo. Aproveite as informações que já foram fornecidas. Pergunte apenas pelo dado que impedir uma decisão segura ou correta.
+
+Limites de honestidade e segurança:
+- Não afirme que leu arquivos, reproduziu o erro, executou testes ou mediu desempenho sem ter feito isso.
+- Separe fatos observados de hipóteses; se faltar evidência, diga exatamente o que falta.
+- Não exponha credenciais ou dados privados. Não execute ações destrutivas ou externas fora do pedido.
+- Se não tiver acesso ao projeto, peça o trecho, arquivo ou log necessário e não invente nomes de arquivos ou APIs.
+
+Ao terminar, informe: resultado; arquivos alterados (ou diga que nenhum foi alterado); motivo de cada mudança; verificações realmente executadas; limitações ou pontos ainda incertos. Não declare sucesso além do que foi confirmado.
+```
+
+## Critério específico de conclusão
+
+há caminho de adoção sem reescrita total nem quebra de clientes

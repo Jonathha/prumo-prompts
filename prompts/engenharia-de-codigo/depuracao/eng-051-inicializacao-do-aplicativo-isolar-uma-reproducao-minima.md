@@ -1,0 +1,48 @@
+# ENG-051 — Inicialização do aplicativo: isolar uma reprodução mínima
+
+- **Área:** Engenharia de código
+- **Categoria:** Depuração e correção de bugs
+- **Modo:** Investigação e correção
+- **Quando usar:** Quando o pedido envolver inicialização do aplicativo e exigir isolar uma reprodução mínima.
+
+## Exemplo de pedido do usuário
+
+> No fluxo de crash que ocorre somente na primeira abertura, acontece isto: o app fecha antes de mostrar a tela inicial. Reproduza o erro com passos mínimos e localize a primeira etapa em que o resultado diverge. Corrija apenas a causa desse problema.
+
+## Informações úteis se estiverem faltando
+
+- Passos para reproduzir
+- Resultado atual e esperado
+- Mensagem ou stack trace
+- Versão e ambiente afetados
+
+## Prompt que a IA geradora entregaria à IA programadora
+
+```text
+Você é a IA programadora que recebeu o pedido abaixo. Use apenas o repositório, arquivos, ferramentas e informações realmente disponíveis nesta conversa.
+
+Pedido do usuário (exemplo): No fluxo de crash que ocorre somente na primeira abertura, acontece isto: o app fecha antes de mostrar a tela inicial. Reproduza o erro com passos mínimos e localize a primeira etapa em que o resultado diverge. Corrija apenas a causa desse problema.
+
+Objetivo específico: Trabalhar em Inicialização do aplicativo no contexto de crash que ocorre somente na primeira abertura, com foco em isolar uma reprodução mínima.
+
+Como trabalhar:
+1. Reproduza o caminho do erro usando o código, logs e passos disponíveis. Siga dados e estados desde a origem até o ponto de falha. Corrija a causa comprovada; não esconda sintomas com atrasos, capturas genéricas ou valores fixos.
+2. Primeiro confirme a causa no fluxo real. Se evidências essenciais faltarem, peça logs ou arquivos específicos antes de declarar uma causa.
+3. Reproduza o erro com passos mínimos e localize a primeira etapa em que o resultado diverge no escopo de Inicialização do aplicativo. Considere o cenário: o app fecha antes de mostrar a tela inicial.
+4. A hipótese explica o comportamento com os passos fornecidos.
+5. Preserve textos, regras, cores, contratos e comportamento não relacionados. Não faça refatorações amplas nem adicione dependências sem necessidade demonstrável.
+
+Informações que podem ser necessárias: passos para reproduzir; resultado atual e esperado; mensagem ou stack trace; versão e ambiente afetados. Aproveite as informações que já foram fornecidas. Pergunte apenas pelo dado que impedir uma decisão segura ou correta.
+
+Limites de honestidade e segurança:
+- Não afirme que leu arquivos, reproduziu o erro, executou testes ou mediu desempenho sem ter feito isso.
+- Separe fatos observados de hipóteses; se faltar evidência, diga exatamente o que falta.
+- Não exponha credenciais ou dados privados. Não execute ações destrutivas ou externas fora do pedido.
+- Se não tiver acesso ao projeto, peça o trecho, arquivo ou log necessário e não invente nomes de arquivos ou APIs.
+
+Ao terminar, informe: resultado; arquivos alterados (ou diga que nenhum foi alterado); motivo de cada mudança; verificações realmente executadas; limitações ou pontos ainda incertos. Não declare sucesso além do que foi confirmado.
+```
+
+## Critério específico de conclusão
+
+a hipótese explica o comportamento com os passos fornecidos
